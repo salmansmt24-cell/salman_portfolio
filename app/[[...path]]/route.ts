@@ -98,7 +98,7 @@ export async function GET(request: Request) {
   const pageTitle=sectionPage?.title??"WordPress Developer in Dhaka, Bangladesh | Md. Salman Dewan";
   const pageDescription=sectionPage?.description??"Md. Salman Dewan is a WordPress developer in Dhaka, Bangladesh, building WordPress, WooCommerce and Shopify websites, with website management and B2B lead generation.";
   html=html.replace(/<title>[\s\S]*?<\/title>/i,"<title>"+esc(pageTitle)+"</title>");
-  if(sectionPage) html=html.replace(/<meta name="keywords" content="[^"]*"\\s*\\/>/i,'<meta name="keywords" content="'+esc(sectionPage.keywords)+'"/>');
+  if(sectionPage) html=html.replace(/<meta name="keywords" content="[^"]*"\s*\/>/i,'<meta name="keywords" content="'+esc(sectionPage.keywords)+'"/>');
   html=html.replace(/<meta name="description" content="[^"]*"\s*\/>/i,'<meta name="description" content="'+esc(pageDescription)+'"/>');
   html=html.replace(/<link rel="canonical" href="[^"]*"\s*\/>/i,'<link rel="canonical" href="'+SITE+(slug==="home"?"/":"/"+slug)+'"/>');
   html=html.replace(/<meta property="og:title" content="[^"]*"\s*\/>/i,'<meta property="og:title" content="'+esc(pageTitle)+'"/>');
