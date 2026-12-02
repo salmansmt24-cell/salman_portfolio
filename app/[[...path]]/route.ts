@@ -38,7 +38,18 @@ export async function GET(request: Request) {
  if(pathname==="/robots.txt") return new Response("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: "+SITE+"/sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8"}});
  const page=pages.find(p=>pathname==="/"+p.slug);
  if(page) return new Response(makePage(page),{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"}});
- if(pathname!=="/") return new Response("Not Found",{status:404});
+ const sectionPages:Record<string,{title:string;description:string;heading:string;intro:string;section:string;keywords:string}> = {
+  about:{title:"About Md. Salman Dewan | WordPress Developer in Bangladesh",description:"Learn about Md. Salman Dewan, his web development background, working approach and digital services in Dhaka, Bangladesh.",heading:"About Me",intro:"Get to know my background, professional approach and the experience I bring to website development, e-commerce support and digital operations.",section:"about",keywords:"about Md Salman Dewan, WordPress developer biography, web developer Dhaka"},
+  services:{title:"Website Development & Digital Services | Md. Salman Dewan",description:"Explore WordPress, WooCommerce, Shopify, Wix, website management and B2B lead generation services by Md. Salman Dewan.",heading:"Services",intro:"Explore the website and digital support services I provide. Each service page explains the scope, process, deliverables and common questions in more detail.",section:"services",keywords:"WordPress services, WooCommerce development, Shopify management, Wix design, B2B lead generation"},
+  portfolio:{title:"Portfolio & Website Projects | Md. Salman Dewan",description:"Explore selected website development, e-commerce and digital research work by Md. Salman Dewan.",heading:"Selected Work & Projects",intro:"Browse examples of website and digital projects, the type of work involved and how I approach practical business requirements.",section:"portfolio",keywords:"WordPress portfolio, website projects, Shopify projects"},
+  experience:{title:"Professional Experience | Md. Salman Dewan",description:"Review the professional experience of Md. Salman Dewan across web development, sales, business development and freelance projects.",heading:"Professional Experience",intro:"A closer look at my professional journey, responsibilities and the experience gained through employment and freelance work.",section:"experience",keywords:"Md Salman Dewan experience, web developer career, sales business development"},
+  skills:{title:"Technical Skills & Tools | Md. Salman Dewan",description:"Explore the platforms, tools and practical skills used by Md. Salman Dewan for website development, e-commerce and online business support.",heading:"Skills & Tools",intro:"Explore the platforms and capabilities I use across website development, content management, e-commerce operations, research and online business support.",section:"skills",keywords:"WordPress skills, Shopify, Wix, WooCommerce, web development tools"},
+  education:{title:"Education & Qualifications | Md. Salman Dewan",description:"View the academic background and qualifications of Md. Salman Dewan, including Computer Science and Computer Technology.",heading:"Education & Qualifications",intro:"My academic background and technical education helped build the foundation for my work in websites, technology and digital business.",section:"education",keywords:"Md Salman Dewan education, Computer Science Bangladesh"},
+  contact:{title:"Contact Md. Salman Dewan | Discuss Your Project",description:"Contact Md. Salman Dewan to discuss WordPress, WooCommerce, Shopify, Wix, website management or B2B lead generation projects.",heading:"Let's Discuss Your Project",intro:"Have a website or digital support requirement? Share your goals, preferred platform and project details so we can discuss the next steps.",section:"contact",keywords:"hire WordPress developer Bangladesh, contact web designer Dhaka"}
+ };
+ const slug=pathname==="/"?"home":pathname.slice(1);
+ const sectionPage=sectionPages[slug];
+ if(pathname!=="/"&&!sectionPage) return new Response("Not Found",{status:404});
  const [template,defaultsRaw]=await Promise.all([readFile(path.join(process.cwd(),"public/template.html"),"utf8"),readFile(path.join(process.cwd(),"public/defaults.json"),"utf8")]);
  const defaults=JSON.parse(defaultsRaw) as Array<{key:string;value:string;type?:string}>;
  const byKey=new Map(defaults.map(x=>[x.key,x]));
@@ -69,6 +80,46 @@ export async function GET(request: Request) {
   const block='<div class="container" style="margin-top:36px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">'+cards+"</div></div>";
   const pattern=new RegExp('(<section[^>]*id="'+module+'"[^>]*>[\\s\\S]*?)(</section>)','i');
   html=html.replace(pattern,(_m,a,b)=>a+block+b);
+ }
+ const navRoutes:[string,string][]=[["home","/"],["about","/about"],["services","/services"],["portfolio","/portfolio"],["experience","/experience"],["skills","/skills"],["education","/education"],["contact","/contact"]];
+ const navStart=html.indexOf('<nav class="navbar');
+ const navEnd=html.indexOf("</nav>",navStart);
+ if(navStart>=0&&navEnd>navStart){
+  let nav=html.slice(navStart,navEnd+6);
+  for(const [anchor,route] of navRoutes) nav=nav.replaceAll('href="#'+anchor+'"','href="'+route+'"');
+  nav=nav.replace('href="#home"','href="/"').replace('href="#contact"','href="/contact"');
+  nav=nav.replace(/class="nav-link active"/g,'class="nav-link"');
+  const active=slug==="home"?"/":"/"+slug;
+  nav=nav.replace('href="'+active+'"','href="'+active+'" aria-current="page" class="nav-link active"');
+  html=html.slice(0,navStart)+nav+html.slice(navEnd+6);
+ }
+ if(slug==="home"||sectionPage){
+  const target=sectionPage?.section??"home";
+  const pageTitle=sectionPage?.title??"WordPress Developer in Dhaka, Bangladesh | Md. Salman Dewan";
+  const pageDescription=sectionPage?.description??"Md. Salman Dewan is a WordPress developer in Dhaka, Bangladesh, building WordPress, WooCommerce and Shopify websites, with website management and B2B lead generation.";
+  html=html.replace(/<title>[\\s\\S]*?<\\/title>/i,"<title>"+esc(pageTitle)+"</title>");
+  html=html.replace(/<meta name="description" content="[^"]*"\\s*\\/>/i,'<meta name="description" content="'+esc(pageDescription)+'"/>');
+  html=html.replace(/<link rel="canonical" href="[^"]*"\\s*\\/>/i,'<link rel="canonical" href="'+SITE+(slug==="home"?"/":"/"+slug)+'"/>');
+  html=html.replace(/<meta property="og:title" content="[^"]*"\\s*\\/>/i,'<meta property="og:title" content="'+esc(pageTitle)+'"/>');
+  html=html.replace(/<meta property="og:description" content="[^"]*"\\s*\\/>/i,'<meta property="og:description" content="'+esc(pageDescription)+'"/>');
+  html=html.replace(/<meta property="og:url" content="[^"]*"\\s*\\/>/i,'<meta property="og:url" content="'+SITE+(slug==="home"?"/":"/"+slug)+'"/>');
+  html=html.replace(/<meta name="twitter:title" content="[^"]*"\\s*\\/>/i,'<meta name="twitter:title" content="'+esc(pageTitle)+'"/>');
+  html=html.replace(/<meta name="twitter:description" content="[^"]*"\\s*\\/>/i,'<meta name="twitter:description" content="'+esc(pageDescription)+'"/>');
+  const pageSchema={"@context":"https://schema.org","@graph":[{"@type":"Person","@id":SITE+"/#person","name":"Md. Salman Dewan","url":SITE+"/","image":IMAGE,"jobTitle":"WordPress Developer and Web Designer","address":{"@type":"PostalAddress","addressLocality":"Dhaka","addressCountry":"BD"}},{"@type":"WebSite","@id":SITE+"/#website","url":SITE+"/","name":"JS Salman Portfolio","publisher":{"@id":SITE+"/#person"}},{"@type":"WebPage","@id":SITE+(slug==="home"?"/":"/"+slug)+"#webpage","url":SITE+(slug==="home"?"/":"/"+slug),"name":pageTitle,"description":pageDescription,"isPartOf":{"@id":SITE+"/#website"},"about":{"@id":SITE+"/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},{"@type":"ListItem","position":2,"name":sectionPage?.heading??"Home","item":SITE+(slug==="home"?"/":"/"+slug)}]}]};
+  html=html.replace(/<script type="application\\/ld\\+json">[\\s\\S]*?<\\/script>/i,'<script type="application/ld+json">'+JSON.stringify(pageSchema)+'</script>');
+  html=html.replace("<body>","<body data-multipage=\"true\" data-page=\""+target+"\">");
+  const pageCss='<style>body[data-multipage="true"] section{display:none!important}body[data-page="home"] section#home,body[data-page="about"] section#about,body[data-page="services"] section#services,body[data-page="portfolio"] section#portfolio,body[data-page="experience"] section#experience,body[data-page="skills"] section#skills,body[data-page="education"] section#education,body[data-page="contact"] section#contact{display:block!important}body[data-page="about"] section.trusted{display:block!important}.multi-page-intro{padding:145px 0 42px;background:linear-gradient(135deg,#f4f7ff,#fff)}.multi-page-intro .container{max-width:1120px}.multi-page-intro h1{font-size:clamp(2.2rem,5vw,3.7rem);font-weight:800;color:#142744;margin:12px 0}.multi-page-intro p{max-width:820px;font-size:1.1rem;line-height:1.8;color:#586b86}.multi-page-links{padding:54px 0;background:#f4f7fc}.multi-page-links .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.multi-page-links a{display:block;padding:22px;border:1px solid #dce7f4;border-radius:16px;background:#fff;color:#152743;text-decoration:none}.multi-page-links a:hover{transform:translateY(-3px);box-shadow:0 12px 30px #15274312}.multi-page-links small{display:block;color:#60728c;line-height:1.6;margin-top:8px}@media(max-width:700px){.multi-page-intro{padding:115px 0 32px}}</style>';
+  html=html.replace("</head>",pageCss+"</head>");
+  const intro=sectionPage?'<header class="multi-page-intro"><div class="container"><a href="/">Home</a> / '+esc(sectionPage.heading)+'<h1>'+esc(sectionPage.heading)+'</h1><p>'+esc(sectionPage.intro)+'</p></div></header>':"";
+  if(intro) html=html.replace('<section class="hero" id="home">',intro+'<section class="hero" id="home">');
+  const cards=[["About","/about","Background, professional approach and the story behind my work."],["Services","/services","Detailed website development and digital support services."],["Portfolio","/portfolio","Selected projects and examples of my work."],["Experience","/experience","Professional roles, responsibilities and career history."],["Skills","/skills","Platforms, tools and technical capabilities."],["Education","/education","Academic background and qualifications."],["Contact","/contact","Discuss your requirements and start a project."]];
+  const quickLinks='<section class="multi-page-links" aria-label="Explore portfolio pages"><div class="container">'+cards.map(c=>'<a href="'+c[1]+'"><strong>'+c[0]+'</strong><small>'+c[2]+'</small></a>').join("")+'</div></section>';
+  if(slug==="home") html=html.replace('<section class="hero" id="home">','<section class="hero" id="home">').replace("</section>", "</section>"+quickLinks);
+  if(slug==="services"){
+   const serviceCards='<section class="multi-page-links" aria-label="Detailed services"><div class="container">'+pages.map(p=>'<a href="/'+p.slug+'"><strong>'+esc(p.h1)+'</strong><small>'+esc(p.description)+'</small></a>').join("")+'</div></section>';
+   html=html.replace("</body>",serviceCards+"</body>");
+  }
+  if(slug!=="home"&&slug!=="services") html=html.replace("</body>",quickLinks+"</body>");
  }
  const links='<section aria-labelledby="service-pages-heading" style="padding:64px 0;background:#f4f7fc"><div class="container"><h2 id="service-pages-heading">Explore My Website Services</h2><p>Learn more about my website development and digital support services.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">'+pages.map(p=>'<a href="/'+p.slug+'" style="display:block;padding:20px;border:1px solid #dce7f4;border-radius:14px;background:#fff;color:#152743;text-decoration:none"><strong>'+esc(p.h1)+'</strong><p>'+esc(p.description)+'</p></a>').join("")+"</div></div></section>";
  html=html.replace("</body>",links+"</body>");
