@@ -158,7 +158,7 @@ export async function GET(request: Request) {
   if(intro) html=html.replace('<section class="hero" id="home">',intro+'<section class="hero" id="home">');
   const cards=[["About","/about","Background, professional approach and the story behind my work."],["Services","/services","Detailed website development and digital support services."],["Portfolio","/portfolio","Selected projects and examples of my work."],["Experience","/experience","Professional roles, responsibilities and career history."],["Skills","/skills","Platforms, tools and technical capabilities."],["Education","/education","Academic background and qualifications."],["Contact","/contact","Discuss your requirements and start a project."]];
   const quickLinks='<section class="multi-page-links" aria-label="Explore portfolio pages"><div class="container">'+cards.map(c=>'<a href="'+c[1]+'"><strong>'+c[0]+'</strong><small>'+c[2]+'</small></a>').join("")+'</div></section>';
-  if(slug==="home") html=html.replace("</body>",quickLinks+"</body>");
+  if(slug==="home") html=html.replace(/<footer\b/i,quickLinks+"<footer");
   if(slug==="services"){
    const serviceCards='<section class="multi-page-links" aria-label="Detailed services"><div class="container">'+pages.map(p=>'<a href="/'+p.slug+'"><strong>'+esc(p.h1)+'</strong><small>'+esc(p.description)+'</small></a>').join("")+'</div></section>';
    html=html.replace(/<footer\b/i,serviceCards+"<footer");
@@ -166,6 +166,6 @@ export async function GET(request: Request) {
   if(slug!=="home"&&slug!=="services") html=html.replace(/<footer\b/i,quickLinks+"<footer");
  }
  if(slug==="home"){ const links='<section class="multi-page-links" aria-labelledby="service-pages-heading" style="padding:64px 0;background:#f4f7fc"><div class="container"><h2 id="service-pages-heading">Explore My Website Services</h2><p>Learn more about my website development and digital support services.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">'+pages.map(p=>'<a href="/'+p.slug+'" style="display:block;padding:20px;border:1px solid #dce7f4;border-radius:14px;background:#fff;color:#152743;text-decoration:none"><strong>'+esc(p.h1)+'</strong><p>'+esc(p.description)+'</p></a>').join("")+"</div></div></section>";
- html=html.replace("</body>",links+"</body>"); }
+ html=html.replace(/<footer\b/i,links+"<footer"); }
  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","content-security-policy":"frame-ancestors 'self'","cache-control":"no-store"}});
 }
