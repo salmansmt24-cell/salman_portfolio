@@ -47,9 +47,9 @@ export async function GET(request: Request) {
  if(process.env.DATABASE_URL) {
   const sql=neon(process.env.DATABASE_URL);
   try {
-   const rows=await sql\`SELECT content_key, content_value FROM cms_content\`;
+   const rows=await sql`SELECT content_key, content_value FROM cms_content\`;
    values=Object.fromEntries(rows.map((r:any)=>[r.content_key,r.content_value]));
-   collections=await sql\`SELECT module,title,description,subtitle,image_path,link_url FROM cms_items WHERE is_published = TRUE ORDER BY sort_order,id\` as any;
+   collections=await sql`SELECT module,title,description,subtitle,image_path,link_url FROM cms_items WHERE is_published = TRUE ORDER BY sort_order,id\` as any;
   } catch(error) { console.error("Portfolio database read failed",error); }
  }
  let html=template.replace(/\{\{CMS:([a-zA-Z0-9_-]+)\}\}/g,(_m,key:string)=>{
@@ -67,7 +67,7 @@ export async function GET(request: Request) {
    return '<article style="background:#fff;color:#152743;padding:24px;border:1px solid #dce7f4;border-radius:18px;min-width:0">'+image+'<small>'+esc(r.subtitle)+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(r.description).replace(/\n/g,"<br>")+'</p>'+link+"</article>";
   }).join("");
   const block='<div class="container" style="margin-top:36px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">'+cards+"</div></div>";
-  const pattern=new RegExp('(<section\\b[^>]*\\bid=["\\']'+module+'["\\'][^>]*>[\\s\\S]*?)(</section>)',"i");
+  const pattern=new RegExp('(<section[^>]*id="'+module+'"[^>]*>[\\s\\S]*?)(</section>)','i');
   html=html.replace(pattern,(_m,a,b)=>a+block+b);
  }
  const links='<section aria-labelledby="service-pages-heading" style="padding:64px 0;background:#f4f7fc"><div class="container"><h2 id="service-pages-heading">Explore My Website Services</h2><p>Learn more about my website development and digital support services.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">'+pages.map(p=>'<a href="/'+p.slug+'" style="display:block;padding:20px;border:1px solid #dce7f4;border-radius:14px;background:#fff;color:#152743;text-decoration:none"><strong>'+esc(p.h1)+'</strong><p>'+esc(p.description)+'</p></a>').join("")+"</div></div></section>";
