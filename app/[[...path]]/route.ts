@@ -68,6 +68,7 @@ export async function GET(request: Request) {
   const value=String(values[key]??entry.value??"");
   return esc(validValue(value,entry.type??"text",String(entry.value??"")));
  });
+ html=html.replaceAll('href="index.html"','href="/").replaceAll('href="about.html"','href="/about").replaceAll('href="services.html"','href="/services").replaceAll('href="portfolio.html"','href="/portfolio").replaceAll('href="experience.html"','href="/experience").replaceAll('href="contact.html"','href="/contact");
  const grouped=new Map<string,typeof collections>();
  for(const row of collections) grouped.set(row.module,[...(grouped.get(row.module)??[]),row]);
  for(const module of ["services","portfolio","testimonials","faq","skills","experience","education"]) {
