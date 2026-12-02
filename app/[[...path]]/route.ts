@@ -31,11 +31,16 @@ function makePage(p: typeof pages[number]) {
 export async function GET(request: Request) {
  const pathname=new URL(request.url).pathname.replace(/\/+$/,"")||"/";
  if(pathname==="/sitemap.xml") {
-  const urls=["/",...pages.map(p=>"/"+p.slug)];
+  const urls=["/"];
   const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>"<url><loc>"+SITE+u+"</loc><changefreq>monthly</changefreq><priority>"+(u==="/"?"1":"0.8")+"</priority></url>").join("")+"</urlset>";
   return new Response(xml,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600, s-maxage=3600"}});
  }
  if(pathname==="/robots.txt") return new Response("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: "+SITE+"/sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8"}});
+ const sectionAnchors:Record<string,string>={about:"about",services:"services",portfolio:"portfolio",experience:"experience",skills:"skills",education:"education",contact:"contact","wordpress-development":"services","woocommerce-development":"services","shopify-store-management":"services","wix-website-design":"services","b2b-lead-generation":"services","website-management":"services"};
+ if(pathname!=="/") {
+  const anchor=sectionAnchors[pathname.slice(1)];
+  return anchor?Response.redirect(SITE+"/#"+anchor,308):new Response("Not Found",{status:404});
+ }
  const page=pages.find(p=>pathname==="/"+p.slug);
  if(page) return new Response(makePage(page),{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"}});
  const sectionPages:Record<string,{title:string;description:string;heading:string;intro:string;section:string;keywords:string}> = {
@@ -123,49 +128,5 @@ export async function GET(request: Request) {
  const detailHtml=(pageDetails[slug]??[]).map((block,i)=>'<section class="expanded-content"><div class="container"><div class="expanded-heading"><span>MORE ABOUT '+esc(sectionPage?.heading??"MY WORK").toUpperCase()+'</span><h2>'+esc(block.title)+'</h2><p>'+esc(block.intro)+'</p></div><div class="expanded-grid">'+block.cards.map(card=>'<article><h3>'+esc(card.title)+'</h3><p>'+esc(card.text)+'</p></article>').join("")+'</div></div></section>').join("");
  if(sectionPage&&detailHtml) html=html.replace(/<footer\b/i,detailHtml+"<footer");
 
- const navRoutes:[string,string][]=[["home","/"],["about","/about"],["services","/services"],["portfolio","/portfolio"],["experience","/experience"],["skills","/skills"],["education","/education"],["contact","/contact"]];
- const navStart=html.indexOf('<nav class="navbar');
- const navEnd=html.indexOf("</nav>",navStart);
- if(navStart>=0&&navEnd>navStart){
-  let nav=html.slice(navStart,navEnd+6);
-  for(const [anchor,route] of navRoutes) nav=nav.replaceAll('href="#'+anchor+'"','href="'+route+'"');
-  nav=nav.replace('href="#home"','href="/"').replace('href="#contact"','href="/contact"');
-  nav=nav.replace(/class="nav-link active"/g,'class="nav-link"');
-  const active=slug==="home"?"/":"/"+slug;
-  nav=nav.replace('class="nav-link" href="'+active+'"','class="nav-link active" href="'+active+'" aria-current="page"');
-  html=html.slice(0,navStart)+nav+html.slice(navEnd+6);
- }
- if(slug==="home"||sectionPage){
-  const target=sectionPage?.section??"home";
-  const pageTitle=sectionPage?.title??"WordPress Developer in Dhaka, Bangladesh | Md. Salman Dewan";
-  const pageDescription=sectionPage?.description??"Md. Salman Dewan is a WordPress developer in Dhaka, Bangladesh, building WordPress, WooCommerce and Shopify websites, with website management and B2B lead generation.";
-  html=html.replace(/<title>[\s\S]*?<\/title>/i,"<title>"+esc(pageTitle)+"</title>");
-  if(sectionPage) html=html.replace(/<meta name="keywords" content="[^"]*"\s*\/>/i,'<meta name="keywords" content="'+esc(sectionPage.keywords)+'"/>');
-  html=html.replace(/<meta name="description" content="[^"]*"\s*\/>/i,'<meta name="description" content="'+esc(pageDescription)+'"/>');
-  html=html.replace(/<link rel="canonical" href="[^"]*"\s*\/>/i,'<link rel="canonical" href="'+SITE+(slug==="home"?"/":"/"+slug)+'"/>');
-  html=html.replace(/<meta property="og:title" content="[^"]*"\s*\/>/i,'<meta property="og:title" content="'+esc(pageTitle)+'"/>');
-  html=html.replace(/<meta property="og:description" content="[^"]*"\s*\/>/i,'<meta property="og:description" content="'+esc(pageDescription)+'"/>');
-  html=html.replace(/<meta property="og:url" content="[^"]*"\s*\/>/i,'<meta property="og:url" content="'+SITE+(slug==="home"?"/":"/"+slug)+'"/>');
-  html=html.replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/i,'<meta name="twitter:title" content="'+esc(pageTitle)+'"/>');
-  html=html.replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/i,'<meta name="twitter:description" content="'+esc(pageDescription)+'"/>');
-  const pageSchema={"@context":"https://schema.org","@graph":[{"@type":"Person","@id":SITE+"/#person","name":"Md. Salman Dewan","url":SITE+"/","image":IMAGE,"jobTitle":"WordPress Developer and Web Designer","address":{"@type":"PostalAddress","addressLocality":"Dhaka","addressCountry":"BD"}},{"@type":"WebSite","@id":SITE+"/#website","url":SITE+"/","name":"JS Salman Portfolio","publisher":{"@id":SITE+"/#person"}},{"@type":"WebPage","@id":SITE+(slug==="home"?"/":"/"+slug)+"#webpage","url":SITE+(slug==="home"?"/":"/"+slug),"name":pageTitle,"description":pageDescription,"isPartOf":{"@id":SITE+"/#website"},"about":{"@id":SITE+"/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},{"@type":"ListItem","position":2,"name":sectionPage?.heading??"Home","item":SITE+(slug==="home"?"/":"/"+slug)}]}]};
-  html=html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i,'<script type="application/ld+json">'+JSON.stringify(pageSchema)+'</script>');
-  html=html.replace("<body>","<body data-multipage=\"true\" data-page=\""+target+"\">");
-  const pageCss='<style>body[data-multipage="true"] section{display:none!important}body[data-multipage="true"] section.multi-page-links,body[data-multipage="true"] section.expanded-content{display:block!important}body[data-page="home"] section#home,body[data-page="home"] section#services,body[data-page="home"] section#about,body[data-page="home"] section.trusted,body[data-page="home"] section#portfolio,body[data-page="home"] section#process,body[data-page="home"] section#results,body[data-page="home"] section#skills,body[data-page="home"] section#faq,body[data-page="home"] section.final-cta,body[data-page="about"] section#about,body[data-page="services"] section#services,body[data-page="portfolio"] section#portfolio,body[data-page="experience"] section#experience,body[data-page="skills"] section#skills,body[data-page="education"] section#education,body[data-page="contact"] section#contact{display:block!important}body[data-page="about"] section.trusted{display:block!important}.expanded-content{padding:64px 0;background:#fff;color:#152743}.expanded-content:nth-of-type(even){background:#f6f8fc}.expanded-content .container{max-width:1120px}.expanded-heading{max-width:820px;margin:0 auto 28px;text-align:center}.expanded-heading>span{font-size:.78rem;letter-spacing:.14em;font-weight:800;color:#4169e1}.expanded-heading h2{font-size:clamp(1.7rem,4vw,2.7rem);font-weight:800;margin:12px 0;color:#142744}.expanded-heading>p{font-size:1.05rem;line-height:1.8;color:#60728c}.expanded-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}.expanded-grid article{padding:25px;border:1px solid #dce7f4;border-radius:17px;background:#fff;box-shadow:0 8px 24px #15274308}.expanded-grid h3{font-size:1.15rem;color:#142744;margin:0 0 10px}.expanded-grid p{color:#60728c;line-height:1.75;margin:0}.multi-page-intro{padding:145px 0 42px;background:linear-gradient(135deg,#f4f7ff,#fff)}.multi-page-intro .container{max-width:1120px}.multi-page-intro h1{font-size:clamp(2.2rem,5vw,3.7rem);font-weight:800;color:#142744;margin:12px 0}.multi-page-intro p{max-width:820px;font-size:1.1rem;line-height:1.8;color:#586b86}.multi-page-links{padding:54px 0;background:#f4f7fc}.multi-page-links .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.multi-page-links a{display:block;padding:22px;border:1px solid #dce7f4;border-radius:16px;background:#fff;color:#152743;text-decoration:none}.multi-page-links a:hover{transform:translateY(-3px);box-shadow:0 12px 30px #15274312}.multi-page-links small{display:block;color:#60728c;line-height:1.6;margin-top:8px}@media(max-width:700px){.multi-page-intro{padding:115px 0 32px}}</style>';
-  html=html.replace("</head>",pageCss+"</head>");
-  const intro=sectionPage?'<header class="multi-page-intro"><div class="container"><a href="/">Home</a> / '+esc(sectionPage.heading)+'<h1>'+esc(sectionPage.heading)+'</h1><p>'+esc(sectionPage.intro)+'</p></div></header>':"";
-  if(sectionPage){ const activeSection=new RegExp('(<section[^>]*id="'+target+'"[^>]*>[\\s\\S]*?)<h1(\\b[^>]*)>([\\s\\S]*?)<\\/h1>', "i"); html=html.replace(activeSection,(_m,a,attrs,content)=>a+"<h2"+attrs+">"+content+"</h2>"); }
-  if(intro) html=html.replace('<section class="hero" id="home">',intro+'<section class="hero" id="home">');
-  const cards=[["About","/about","Background, professional approach and the story behind my work."],["Services","/services","Detailed website development and digital support services."],["Portfolio","/portfolio","Selected projects and examples of my work."],["Experience","/experience","Professional roles, responsibilities and career history."],["Skills","/skills","Platforms, tools and technical capabilities."],["Education","/education","Academic background and qualifications."],["Contact","/contact","Discuss your requirements and start a project."]];
-  const quickLinks='<section class="multi-page-links" aria-label="Explore portfolio pages"><div class="container">'+cards.map(c=>'<a href="'+c[1]+'"><strong>'+c[0]+'</strong><small>'+c[2]+'</small></a>').join("")+'</div></section>';
-  if(slug==="home") html=html.replace(/<footer\b/i,quickLinks+"<footer");
-  if(slug==="services"){
-   const serviceCards='<section class="multi-page-links" aria-label="Detailed services"><div class="container">'+pages.map(p=>'<a href="/'+p.slug+'"><strong>'+esc(p.h1)+'</strong><small>'+esc(p.description)+'</small></a>').join("")+'</div></section>';
-   html=html.replace(/<footer\b/i,serviceCards+"<footer");
-  }
-  if(slug!=="home"&&slug!=="services") html=html.replace(/<footer\b/i,quickLinks+"<footer");
- }
- if(slug==="home"){ const links='<section class="multi-page-links" aria-labelledby="service-pages-heading" style="padding:64px 0;background:#f4f7fc"><div class="container"><h2 id="service-pages-heading">Explore My Website Services</h2><p>Learn more about my website development and digital support services.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">'+pages.map(p=>'<a href="/'+p.slug+'" style="display:block;padding:20px;border:1px solid #dce7f4;border-radius:14px;background:#fff;color:#152743;text-decoration:none"><strong>'+esc(p.h1)+'</strong><p>'+esc(p.description)+'</p></a>').join("")+"</div></div></section>";
- html=html.replace(/<footer\b/i,links+"<footer"); }
  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","content-security-policy":"frame-ancestors 'self'","cache-control":"no-store"}});
 }
