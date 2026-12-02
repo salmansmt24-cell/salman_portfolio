@@ -121,7 +121,7 @@ export async function GET(request: Request) {
   ]
  };
  const detailHtml=(pageDetails[slug]??[]).map((block,i)=>'<section class="expanded-content"><div class="container"><div class="expanded-heading"><span>MORE ABOUT '+esc(sectionPage?.heading??"MY WORK").toUpperCase()+'</span><h2>'+esc(block.title)+'</h2><p>'+esc(block.intro)+'</p></div><div class="expanded-grid">'+block.cards.map(card=>'<article><h3>'+esc(card.title)+'</h3><p>'+esc(card.text)+'</p></article>').join("")+'</div></div></section>').join("");
- if(sectionPage&&detailHtml) html=html.replace(/<footer\\b/i,detailHtml+"<footer");
+ if(sectionPage&&detailHtml) html=html.replace(/<footer\b/i,detailHtml+"<footer");
 
  const navRoutes:[string,string][]=[["home","/"],["about","/about"],["services","/services"],["portfolio","/portfolio"],["experience","/experience"],["skills","/skills"],["education","/education"],["contact","/contact"]];
  const navStart=html.indexOf('<nav class="navbar');
@@ -161,9 +161,9 @@ export async function GET(request: Request) {
   if(slug==="home") html=html.replace("</body>",quickLinks+"</body>");
   if(slug==="services"){
    const serviceCards='<section class="multi-page-links" aria-label="Detailed services"><div class="container">'+pages.map(p=>'<a href="/'+p.slug+'"><strong>'+esc(p.h1)+'</strong><small>'+esc(p.description)+'</small></a>').join("")+'</div></section>';
-   html=html.replace(/<footer\\b/i,serviceCards+"<footer");
+   html=html.replace(/<footer\b/i,serviceCards+"<footer");
   }
-  if(slug!=="home"&&slug!=="services") html=html.replace(/<footer\\b/i,quickLinks+"<footer");
+  if(slug!=="home"&&slug!=="services") html=html.replace(/<footer\b/i,quickLinks+"<footer");
  }
  if(slug==="home"){ const links='<section class="multi-page-links" aria-labelledby="service-pages-heading" style="padding:64px 0;background:#f4f7fc"><div class="container"><h2 id="service-pages-heading">Explore My Website Services</h2><p>Learn more about my website development and digital support services.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">'+pages.map(p=>'<a href="/'+p.slug+'" style="display:block;padding:20px;border:1px solid #dce7f4;border-radius:14px;background:#fff;color:#152743;text-decoration:none"><strong>'+esc(p.h1)+'</strong><p>'+esc(p.description)+'</p></a>').join("")+"</div></div></section>";
  html=html.replace("</body>",links+"</body>"); }
