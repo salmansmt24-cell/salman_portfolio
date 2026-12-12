@@ -59,6 +59,35 @@ export async function GET(request: Request) {
   const value=String(values[key]??entry.value??"");
   return esc(validValue(value,entry.type??"text",String(entry.value??"")));
  });
+
+ // Publish answer-ready structured data using the same visible CMS content.
+ const seoText=(key:string)=>String(values[key]??byKey.get(key)?.value??"").trim();
+ const serviceDefinitions=[
+  {slug:"wordpress-development",nameKeys:["services_text_0056","services_text_0057"],descriptionKey:"services_text_0058"},
+  {slug:"web-design",nameKeys:["services_text_0061"],descriptionKey:"services_text_0062"},
+  {slug:"lead-generation",nameKeys:["services_text_0065"],descriptionKey:"services_text_0066"},
+  {slug:"data-entry-online-research",nameKeys:["services_text_0069","services_text_0070"],descriptionKey:"services_text_0071"},
+  {slug:"ecommerce-management",nameKeys:["services_text_0074"],descriptionKey:"services_text_0075"},
+  {slug:"fiverr-platform-support",nameKeys:["services_text_0078"],descriptionKey:"services_text_0079"}
+ ];
+ const serviceNodes=serviceDefinitions.map(item=>{
+  const name=item.nameKeys.map(seoText).filter(Boolean).join(" ").replace(/\\s+/g," ");
+  const description=seoText(item.descriptionKey);
+  return name&&description?{"@type":"Service","@id":SITE+"/#service-"+item.slug,name,description,provider:{"@id":SITE+"/#person"},areaServed:[{"@type":"Country","name":"Bangladesh"},{"@type":"Place","name":"Worldwide"}]}:null;
+ }).filter(Boolean);
+ const faqPairs=[
+  ["faq_text_0189","faq_text_0190"],
+  ["faq_text_0191","faq_text_0192"],
+  ["faq_text_0193","faq_text_0194"],
+  ["faq_text_0195","faq_text_0196"]
+ ].map(([questionKey,answerKey])=>({question:seoText(questionKey),answer:seoText(answerKey)})).filter(item=>item.question&&item.answer);
+ const answerReadyGraph={"@context":"https://schema.org","@graph":[
+  {"@type":"ProfilePage","@id":SITE+"/#profile","url":SITE+"/","name":"Md. Salman Dewan | WordPress Developer in Dhaka, Bangladesh","mainEntity":{"@id":SITE+"/#person"},"isPartOf":{"@id":SITE+"/#website"},"inLanguage":"en"},
+  ...serviceNodes,
+  {"@type":"FAQPage","@id":SITE+"/#faq","url":SITE+"/#faq","mainEntity":faqPairs.map(item=>({"@type":"Question","name":item.question,"acceptedAnswer":{"@type":"Answer","text":item.answer}}))}
+ ]};
+ const safeStructuredData=JSON.stringify(answerReadyGraph).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+ html=html.replace("</head>",'<script type="application/ld+json">'+safeStructuredData+'</script>\\n</head>');
  html=html.replaceAll('href="index.html"','href="/"').replaceAll('href="about.html"','href="/about"').replaceAll('href="services.html"','href="/services"').replaceAll('href="portfolio.html"','href="/portfolio"').replaceAll('href="experience.html"','href="/experience"').replaceAll('href="contact.html"','href="/contact"');
  const grouped=new Map<string,typeof collections>();
  for(const row of collections) grouped.set(row.module,[...(grouped.get(row.module)??[]),row]);
