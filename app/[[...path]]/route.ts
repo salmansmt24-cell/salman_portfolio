@@ -71,7 +71,7 @@ export async function GET(request: Request) {
   {slug:"fiverr-platform-support",nameKeys:["services_text_0078"],descriptionKey:"services_text_0079"}
  ];
  const serviceNodes=serviceDefinitions.map(item=>{
-  const name=item.nameKeys.map(seoText).filter(Boolean).join(" ").replace(/\\s+/g," ");
+  const name=item.nameKeys.map(seoText).filter(Boolean).join(" ").replace(/\s+/g," ");
   const description=seoText(item.descriptionKey);
   return name&&description?{"@type":"Service","@id":SITE+"/#service-"+item.slug,name,description,provider:{"@id":SITE+"/#person"},areaServed:[{"@type":"Country","name":"Bangladesh"},{"@type":"Place","name":"Worldwide"}]}:null;
  }).filter(Boolean);
@@ -87,7 +87,7 @@ export async function GET(request: Request) {
   {"@type":"FAQPage","@id":SITE+"/#faq","url":SITE+"/#faq","mainEntity":faqPairs.map(item=>({"@type":"Question","name":item.question,"acceptedAnswer":{"@type":"Answer","text":item.answer}}))}
  ]};
  const safeStructuredData=JSON.stringify(answerReadyGraph).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
- html=html.replace("</head>",'<script type="application/ld+json">'+safeStructuredData+'</script>\\n</head>');
+ html=html.replace("</head>",'<script type="application/ld+json">'+safeStructuredData+'</script>\n</head>');
  html=html.replaceAll('href="index.html"','href="/"').replaceAll('href="about.html"','href="/about"').replaceAll('href="services.html"','href="/services"').replaceAll('href="portfolio.html"','href="/portfolio"').replaceAll('href="experience.html"','href="/experience"').replaceAll('href="contact.html"','href="/contact"');
  const grouped=new Map<string,typeof collections>();
  for(const row of collections) grouped.set(row.module,[...(grouped.get(row.module)??[]),row]);
