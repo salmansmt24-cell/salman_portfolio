@@ -1,0 +1,63 @@
+# Md. Salman Dewan
+
+> Official portfolio of Md. Salman Dewan, a WordPress developer and web professional based in Dhaka, Bangladesh.
+
+## Canonical website
+
+- https://www.jssalman.online/
+- The apex domain https://jssalman.online/ permanently redirects to the www canonical domain.
+- This is a single-page portfolio. Use the section anchors below instead of treating navigation links as separate articles.
+
+## Profile
+
+Md. Salman Dewan is based in Dhaka, Bangladesh and presents services for clients in Bangladesh and worldwide. The portfolio states 7+ years of experience across WordPress, Shopify, Wix and related website and digital-support work.
+
+## Services
+
+- WordPress website design and development: responsive WordPress websites and website improvements.
+- Web design: clean, user-friendly website layouts.
+- B2B lead generation: targeted prospect research and lead-list building.
+- Data entry and online research: structured data entry, research and spreadsheet support.
+- E-commerce management: Shopify, Wix and WooCommerce store management.
+- Fiverr and platform support: profile and gig optimization, buyer communication and project support.
+- Website management: website content, product and routine site updates.
+
+## Main portfolio sections
+
+- About: https://www.jssalman.online/#about
+- Services: https://www.jssalman.online/#services
+- Portfolio: https://www.jssalman.online/#portfolio
+- Work process: https://www.jssalman.online/#process
+- Results: https://www.jssalman.online/#results
+- Testimonials: https://www.jssalman.online/#testimonials
+- Frequently asked questions: https://www.jssalman.online/#faq
+- Experience: https://www.jssalman.online/#experience
+- Skills: https://www.jssalman.online/#skills
+- Education: https://www.jssalman.online/#education
+- Contact: https://www.jssalman.online/#contact
+
+## Frequently asked questions
+
+**What type of websites does Md. Salman Dewan build?**
+WordPress, Shopify, Wix and other website platforms depending on project requirements.
+
+**Can he work from an existing design or Figma file?**
+Yes. Approved designs can be implemented as responsive website layouts.
+
+**Does he provide website management after delivery?**
+Website updates, product and content management, and ongoing support can be discussed based on project needs.
+
+**Can he help with lead generation?**
+Yes. Services include targeted B2B prospect research, list building, data entry and online research.
+
+## Contact and identity
+
+- Email: mailto:salman.smt24@gmail.com
+- LinkedIn: https://www.linkedin.com/in/md-salman-253a80174/
+- Location: Dhaka, Bangladesh
+
+## Crawl and discovery
+
+- Sitemap: https://www.jssalman.online/sitemap.xml
+- Robots: https://www.jssalman.online/robots.txt
+- This file describes the public portfolio and is not a substitute for the live page or its published content.
