@@ -4,7 +4,7 @@ import { neon } from "@neondatabase/serverless";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const SITE = "https://www.jssalman.online";
+const SITE = "https://jssalman.online";
 const IMAGE = SITE + "/assets/images/salman-profile.png";
 function esc(v: unknown) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]!)); }
 function validValue(v: string,t: string,f: string) {
@@ -29,7 +29,19 @@ function makePage(p: typeof pages[number]) {
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(p.title)+'</title><meta name="description" content="'+esc(p.description)+'"><meta name="author" content="Md. Salman Dewan"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="'+canonical+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="JS Salman Portfolio"><meta property="og:title" content="'+esc(p.title)+'"><meta property="og:description" content="'+esc(p.description)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="'+IMAGE+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(p.title)+'"><meta name="twitter:description" content="'+esc(p.description)+'"><meta name="twitter:image" content="'+IMAGE+'"><link href="/assets/css/style.css" rel="stylesheet"><script type="application/ld+json">'+JSON.stringify(schema)+'</script><style>.seo{max-width:1000px;margin:0 auto;padding:100px 24px 60px;color:#152743}.seo h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.12}.seo .lead{font-size:1.15rem;line-height:1.8;color:#526782;max-width:850px}.seo .panel,.seo details,.related{display:block;background:#fff;border:1px solid #dce7f4;border-radius:15px;padding:20px;margin:12px 0;color:#152743}.seo li{margin:12px 0;line-height:1.6}.seo summary{font-weight:700;cursor:pointer}.seo details p{line-height:1.7;color:#526782}.seo a.cta{display:inline-block;padding:14px 22px;background:#315fe9;color:#fff;border-radius:10px;text-decoration:none;font-weight:700}.related{display:inline-block;margin:6px 8px 6px 0;text-decoration:none}.seo footer{padding-top:35px}@media(max-width:600px){.seo{padding:85px 18px 45px}}</style></head><body><main class="seo"><a href="/">← Md. Salman Dewan</a><p style="margin-top:35px">WEB SERVICES · DHAKA, BANGLADESH</p><h1>'+esc(p.h1)+'</h1><p class="lead">'+esc(p.intro)+'</p><p>I am Md. Salman Dewan, a web professional based in Dhaka, Bangladesh. I work with businesses and individuals on practical website projects and digital support.</p><a class="cta" href="/#contact">Discuss your project</a><h2>What this service can include</h2><section class="panel"><ul>'+items+'</ul></section><h2>Frequently asked questions</h2>'+faqs+'<h2>Explore other services</h2><nav aria-label="Other services">'+related+'</nav><footer><a href="/">Main portfolio</a> · <a href="/#contact">Contact</a></footer></main></body></html>';
 }
 export async function GET(request: Request) {
- const pathname=new URL(request.url).pathname.replace(/\/+$/,"")||"/";
+ const pathname=new URL(request.url).pathname.replace(/\\/+$/,"")||"/";
+ // Permanently consolidate legacy file-style URLs onto the matching homepage sections.
+ if (pathname === "/index.html") return Response.redirect(SITE + "/", 301);
+ const legacyAnchors: Record<string,string> = {
+  "/about.html": "about",
+  "/contact.html": "contact",
+  "/experience.html": "experience",
+  "/portfolio.html": "portfolio",
+  "/services.html": "services"
+ };
+ if (legacyAnchors[pathname]) return Response.redirect(SITE + "/#" + legacyAnchors[pathname], 301);
+ // This default CMS starter article has no equivalent portfolio content.
+ if (pathname === "/hello-world") return new Response("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8" } });
  if(pathname==="/sitemap.xml") {
   const urls=["/"];
   const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>"<url><loc>"+SITE+u+"</loc><changefreq>monthly</changefreq><priority>"+(u==="/"?"1":"0.8")+"</priority></url>").join("")+"</urlset>";
