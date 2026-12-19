@@ -4,7 +4,7 @@ import { neon } from "@neondatabase/serverless";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const SITE = "https://www.jssalman.online";
+const SITE = "https://jssalman.online";
 const IMAGE = SITE + "/assets/images/salman-profile.png";
 function esc(v: unknown) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]!)); }
 function validValue(v: string,t: string,f: string) {
@@ -30,6 +30,18 @@ function makePage(p: typeof pages[number]) {
 }
 export async function GET(request: Request) {
  const pathname=new URL(request.url).pathname.replace(/\/+$/,"")||"/";
+ // Permanently consolidate legacy file-style URLs onto the matching homepage sections.
+ if (pathname === "/index.html") return Response.redirect(SITE + "/", 301);
+ const legacyAnchors: Record<string,string> = {
+  "/about.html": "about",
+  "/contact.html": "contact",
+  "/experience.html": "experience",
+  "/portfolio.html": "portfolio",
+  "/services.html": "services"
+ };
+ if (legacyAnchors[pathname]) return Response.redirect(SITE + "/#" + legacyAnchors[pathname], 301);
+ // This default CMS starter article has no equivalent portfolio content.
+ if (pathname === "/hello-world") return new Response("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8" } });
  if(pathname==="/sitemap.xml") {
   const urls=["/"];
   const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>"<url><loc>"+SITE+u+"</loc><changefreq>monthly</changefreq><priority>"+(u==="/"?"1":"0.8")+"</priority></url>").join("")+"</urlset>";
