@@ -190,3 +190,7 @@
 .admin-workspace-content{min-height:100vh;margin-left:238px;min-width:0}
 @media(max-width:1050px){.admin-global-sidebar{width:220px}.admin-workspace-content{margin-left:220px}}
 @media(max-width:720px){.admin-global-sidebar{position:sticky;inset:auto;width:100%;height:auto;min-height:0;padding:10px 12px 8px;box-shadow:0 5px 20px rgba(18,30,55,.1)}.admin-global-brand{padding:0 4px 9px;border-bottom:0}.admin-global-mark{width:34px;height:34px;border-radius:10px;font-size:16px}.admin-global-brand strong{font-size:10px}.admin-global-brand small{font-size:8px}.admin-global-nav{display:flex;gap:15px;overflow-x:auto;overflow-y:hidden;padding:5px 0 2px}.admin-global-group{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin:0}.admin-global-group h2{display:none}.admin-global-link{flex:0 0 auto;min-height:33px;margin:0;padding:6px 9px;font-size:10px;white-space:nowrap}.admin-global-icon{width:19px;height:19px;flex-basis:19px;font-size:11px}.admin-global-footer{display:none}.admin-workspace-content{margin-left:0}}
+
+/* Full-bleed CMS workspace reset */
+body{margin:0!important}
+.admin-workspace{width:100%;min-height:100vh;font-family:Inter,"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
