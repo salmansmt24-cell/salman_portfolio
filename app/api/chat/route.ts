@@ -142,7 +142,7 @@ async function answerQuestion(sql: any, question: string, context: string, prefe
      headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
      signal:controller.signal,
      body:JSON.stringify({
-      model:"google/gemini-3.8-flash",
+      model:"google/gemini-3-flash",
       temperature:0.35,
       max_tokens:650,
       messages:[
