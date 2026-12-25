@@ -5,7 +5,7 @@ import { blogSeedPosts } from "@/lib/blog-seed";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const SITE = "https://www.jssalman.online";
+const SITE = "https://jssalman.online";
 const IMAGE = SITE + "/assets/images/salman-profile.png";
 function esc(v: unknown) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]!)); }
 function validValue(v: string,t: string,f: string) {
@@ -92,11 +92,11 @@ function renderBlogIndex(posts:any[]) {
  const cards=posts.map(p=>'<article class="site-post-card"><a href="/blog/'+esc(p.slug)+'"><img loading="lazy" src="'+esc(p.featured_image||IMAGE)+'" alt="'+esc(p.image_alt||p.title)+'"></a><div class="site-post-card-body"><div class="site-post-meta"><span>'+esc(dateText(p.published_at))+'</span><span>By '+esc(p.author_name||"Md. Salman Dewan")+'</span></div><h2><a href="/blog/'+esc(p.slug)+'">'+esc(p.title)+'</a></h2><p>'+esc(p.excerpt)+'</p><a href="/blog/'+esc(p.slug)+'">Read article →</a></div></article>').join("");
  return '<main class="site-content"><div class="container"><div class="site-eyebrow">Insights · Tutorials · Website Guides</div><h1>Blog &amp; Website Guides</h1><p class="site-lead">Practical articles about WordPress, website design, ecommerce, SEO and online business workflows.</p><div class="site-grid" style="margin-top:30px">'+(cards||'<div class="site-panel"><h2>No articles published yet</h2><p>New guides will appear here when they are published.</p></div>')+'</div></div></main>';
 }
-function renderBlogPost(p:any) {
+function renderBlogPost(p:any,allPosts:any[]) {
  const canonical=SITE+"/blog/"+p.slug,image=String(p.featured_image||IMAGE);
  const published=new Date(p.published_at||Date.now()).toISOString(),updated=new Date(p.updated_at||p.published_at||Date.now()).toISOString();
  const schema={"@context":"https://schema.org","@type":"BlogPosting","headline":p.title,"description":p.excerpt,"image":[image],"datePublished":published,"dateModified":updated,"author":{"@type":"Person","name":p.author_name||"Md. Salman Dewan","url":SITE+"/"},"publisher":{"@type":"Person","name":"Md. Salman Dewan","url":SITE+"/"},"mainEntityOfPage":canonical,"inLanguage":"en"};
- const content='<main class="site-content"><article class="container site-article"><div class="site-breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / '+esc(p.title)+'</div><div class="site-eyebrow">Article · Website Guides</div><h1>'+esc(p.title)+'</h1><p class="site-lead">'+esc(p.excerpt)+'</p><div class="site-post-meta"><span>Published '+esc(dateText(p.published_at))+'</span><span>By '+esc(p.author_name||"Md. Salman Dewan")+'</span><span>Updated '+esc(dateText(p.updated_at||p.published_at))+'</span></div><img class="site-article-cover" src="'+esc(image)+'" alt="'+esc(p.image_alt||p.title)+'"><div class="site-panel site-article-content">'+markdownToHtml(p.content_markdown)+'</div><div class="site-panel" style="margin-top:24px"><strong>About the author</strong><p>'+esc(p.author_name||"Md. Salman Dewan")+' writes practical website guides about web development and website management.</p><a class="site-cta" href="/#contact">Discuss a project →</a></div><p style="margin-top:24px"><a href="/blog">← Back to all articles</a></p></article></main>';
+ const content='<main class="site-content"><article class="container site-article"><div class="site-breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / '+esc(p.title)+'</div><div class="site-eyebrow">Article · Website Guides</div><h1>'+esc(p.title)+'</h1><p class="site-lead">'+esc(p.excerpt)+'</p><div class="site-post-meta"><span>Published '+esc(dateText(p.published_at))+'</span><span>By '+esc(p.author_name||"Md. Salman Dewan")+'</span><span>Updated '+esc(dateText(p.updated_at||p.published_at))+'</span></div><img class="site-article-cover" src="'+esc(image)+'" alt="'+esc(p.image_alt||p.title)+'"><div class="site-panel site-article-content">'+markdownToHtml(p.content_markdown)+'</div><div class="site-panel" style="margin-top:24px"><strong>About the author</strong><p>'+esc(p.author_name||"Md. Salman Dewan")+' writes practical website guides about web development and website management.</p><a class="site-cta" href="/#contact">Discuss a project →</a></div><section class="site-panel" style="margin-top:24px"><h2 style="margin-top:0">Related Services</h2><p>Need help applying these ideas to a live website? Explore the relevant service pages:</p><ul><li><a href="/wordpress-development">WordPress website development</a></li><li><a href="/woocommerce-development">WooCommerce store development</a></li><li><a href="/website-management">Website management and maintenance</a></li><li><a href="/web-design">Responsive website design</a></li></ul></section><section style="margin-top:28px"><h2>More Website Guides</h2><div class="site-grid">'+allPosts.filter((item:any)=>item.slug!==p.slug).slice(0,3).map((item:any)=>'<article class="site-panel"><h3><a href="/blog/'+esc(item.slug)+'">'+esc(item.title)+'</a></h3><p>'+esc(item.excerpt)+'</p><a href="/blog/'+esc(item.slug)+'">Read guide →</a></article>').join("")+'</div></section><p style="margin-top:24px"><a href="/blog">← Back to all articles</a></p></article></main>';
  return {content,schema};
 }
 function makePage(p: typeof pages[number]) {
@@ -146,7 +146,7 @@ export async function GET(request: Request) {
  if(pathname.startsWith("/blog/")) {
   const slug=pathname.slice("/blog/".length),posts=await getPublishedPosts(),post=posts.find((item:any)=>item.slug===slug);
   if(!post)return new Response("Not Found",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
-  const rendered=renderBlogPost(post);
+  const rendered=renderBlogPost(post,posts);
   const html=await siteShell(rendered.content,{title:post.title+" | JS Salman",description:post.excerpt,canonical:SITE+"/blog/"+post.slug,image:post.featured_image||IMAGE,type:"article",schema:rendered.schema},true);
   return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
  }
