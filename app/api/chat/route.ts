@@ -131,6 +131,38 @@ async function answerQuestion(sql: any, question: string, context: string, prefe
    return (bangla?"Portfolio content অনুযায়ী":"According to the portfolio content")+": "+top.title+" — "+top.body.replace(/\s+/g," ").slice(0,650);
   }
  } catch(error) { console.error("Chat knowledge retrieval failed",error); }
+ try {
+  const apiKey=process.env.AI_GATEWAY_API_KEY;
+  if(apiKey) {
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),20000);
+   try {
+    const response=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{
+     method:"POST",
+     headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
+     signal:controller.signal,
+     body:JSON.stringify({
+      model:"google/gemini-3.8-flash",
+      temperature:0.35,
+      max_tokens:650,
+      messages:[
+       {role:"system",content:"You are Salman’s AI Assistant for https://jssalman.online, a portfolio and project-enquiry assistant for Md. Salman Dewan in Bangladesh. Answer only about his verified portfolio, WordPress/WooCommerce/Shopify/Wix services, website management, B2B lead generation, web research, project process, pricing approach, portfolio and contact. Do not invent prices, clients, credentials, availability, guarantees, contact details, or project outcomes. If a detail is not present in the provided portfolio knowledge, say you cannot confirm it and direct the visitor to the website Contact Form. Never claim to have submitted a form or contacted Salman. Be concise, helpful, and professional. Reply in "+(bangla?"Bangla (natural Bangla with common technical English terms)":"English")+". Use the previous conversation only to understand follow-up questions. Portfolio knowledge: "+KNOWLEDGE.map(k=>k.title+": "+k.answerEn).join("\\n")},
+       ...messages.slice(-8).map((m:any)=>({role:m.role,content:m.content.slice(0,1200)})),
+       {role:"user",content:question}
+      ]
+     })
+    });
+    if(response.ok) {
+     const payload=await response.json();
+     const generated=payload?.choices?.[0]?.message?.content;
+     const answer=typeof generated==="string"?generated.trim():"";
+     if(answer) return answer.slice(0,5000);
+    } else {
+     console.error("AI Gateway returned",response.status);
+    }
+   } finally { clearTimeout(timeout); }
+  }
+ } catch(error) { console.error("AI generation unavailable; using FAQ fallback",error); }
  return fallback(question,bangla);
 }
 
