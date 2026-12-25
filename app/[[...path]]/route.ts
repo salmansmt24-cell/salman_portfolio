@@ -193,7 +193,11 @@ export async function GET(request: Request) {
  if(pathname==="/blog") {
   const posts=await getPublishedPosts();
   const content=renderBlogIndex(posts,requestUrl.searchParams.get("q")||"",requestUrl.searchParams.get("category")||"");
-  const html=await siteShell(content,{title:"Blog & Website Guides | Md. Salman Dewan",description:"Practical articles about WordPress, website design, ecommerce, SEO and online business workflows by Md. Salman Dewan.",canonical:SITE+"/blog",image:IMAGE},true);
+  let html=await siteShell(content,{title:"Blog & Website Guides | Md. Salman Dewan",description:"Practical articles about WordPress, website design, ecommerce, SEO and online business workflows by Md. Salman Dewan.",canonical:SITE+"/blog",image:IMAGE},true);
+  // Search/filter result variants are useful to visitors but should not be indexed as separate landing pages.
+  if(requestUrl.searchParams.has("q")||requestUrl.searchParams.has("category")||posts.length===0){
+   html=html.replace(/<meta name="robots"[^>]*>/i,'<meta name="robots" content="noindex,follow"/>');
+  }
   return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
  }
  if(pathname.startsWith("/blog/")) {
