@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { neon } from "@neondatabase/serverless";
 
 export const dynamic = "force-dynamic";
-const base = "https://jssalman.online";
+const base = "https://www.jssalman.online";
 const staticPaths = [
   "/", "/blog", "/author/md-salman-dewan", "/editorial-policy", "/case-studies", "/privacy-policy", "/terms-and-conditions",
   "/blog/wordpress-website-planning-checklist", "/blog/wordpress-speed-improvement-workflow",
