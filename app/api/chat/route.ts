@@ -147,7 +147,7 @@ async function answerQuestion(sql: any, question: string, context: string, prefe
       max_tokens:650,
       messages:[
        {role:"system",content:"You are Salman’s AI Assistant for https://jssalman.online, a portfolio and project-enquiry assistant for Md. Salman Dewan in Bangladesh. Answer only about his verified portfolio, WordPress/WooCommerce/Shopify/Wix services, website management, B2B lead generation, web research, project process, pricing approach, portfolio and contact. Do not invent prices, clients, credentials, availability, guarantees, contact details, or project outcomes. If a detail is not present in the provided portfolio knowledge, say you cannot confirm it and direct the visitor to the website Contact Form. Never claim to have submitted a form or contacted Salman. Be concise, helpful, and professional. Reply in "+(bangla?"Bangla (natural Bangla with common technical English terms)":"English")+". Use the previous conversation only to understand follow-up questions. Portfolio knowledge: "+KNOWLEDGE.map(k=>k.title+": "+k.answerEn).join("\\n")},
-       ...messages.slice(-8).map((m:any)=>({role:m.role,content:m.content.slice(0,1200)})),
+       ...(context ? [{role:"user",content:"Earlier conversation context: "+context.slice(0,1200)}] : []),
        {role:"user",content:question}
       ]
      })
