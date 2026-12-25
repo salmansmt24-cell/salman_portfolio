@@ -63,7 +63,7 @@ function scoreText(question: string, doc: string, keywords: string[] = []) {
 }
 function isBanglaQuestion(question: string, context = "") {
  const q=(question+" "+context).toLowerCase();
- return /[\\u0980-\\u09ff]/.test(question) || /\\b(amake|ami|tumi|tomar|kivabe|ki vabe|ki ki|korte paro|korbo|chai|lagbe|koto|dam|kaj|seba|jogajog|bangla|bhalo|ache|ki koren|ki koro)\\b/.test(q);
+ return /[\u0980-\u09ff]/.test(question) || /\b(amake|ami|tumi|tomar|kivabe|ki vabe|ki ki|korte paro|korbo|chai|lagbe|koto|dam|kaj|seba|jogajog|bangla|bhalo|ache|ki koren|ki koro)\b/.test(q);
 }
 function helpIntent(question: string) {
  const q=question.toLowerCase();
@@ -73,39 +73,46 @@ function servicesIntent(question: string) {
  const q=question.toLowerCase();
  return /what services|list.*services|your services|services.*offer|what do you do|ki ki kaj|ki ki service|ki ki services|ki dhoroner kaj|কী কী সেবা|কি কি সেবা|কোন কোন সেবা|কী কী কাজ|কি কি কাজ|কী ধরনের কাজ/.test(q);
 }
-\nfunction fallback(question: string) {
-  const bangla=/[\u0980-\u09FF]/.test(question);
-  return bangla
-    ?"আমি Salman-এর portfolio ও website services বিষয়ে সাহায্য করতে পারি, কিন্তু এই free setup-এ unrestricted general AI নেই—তাই সব ধরনের প্রশ্নের সঠিক উত্তর দেওয়ার দাবি করছি না। WordPress, Shopify, website management, lead generation, pricing বা project process সম্পর্কে জিজ্ঞেস করুন; অন্য বিষয়ে Contact Form-এ message পাঠাতে পারেন।"
-    :"I’m a free portfolio assistant, not an unrestricted general AI, so I can’t guarantee accurate answers to every possible question. I can help with Salman’s services, portfolio, pricing process, website platforms and project enquiries. For an unrelated or uncertain question, please use the Contact Form rather than relying on a guess.";
+function fallback(question: string, bangla = isBanglaQuestion(question)) {
+ return bangla
+  ? "আমি Salman-এর portfolio ও website services বিষয়ে সাহায্য করতে পারি। WordPress, Shopify, website management, lead generation, pricing, project process বা যোগাযোগ সম্পর্কে প্রশ্ন করুন। অন্য বিষয়ে নিশ্চিত উত্তর না দিয়ে Contact Form ব্যবহার করতে বলব।"
+  : "I can help with Salman’s portfolio and website services, including WordPress, Shopify, website management, lead generation, pricing process and contact details. For unrelated questions or anything I cannot verify, I’ll direct you to the Contact Form rather than guess.";
 }
-async function answerQuestion(sql: any, question: string, context: string) {
-  const query=(question+" "+context).slice(-1800);
-  const bangla=/[\u0980-\u09FF]/.test(question);
-  const ranked=KNOWLEDGE.map(item=>({item,score:scoreText(query,item.title+" "+item.keywords.join(" "),item.keywords)})).sort((a,b)=>b.score-a.score);
-  const best=ranked[0];
-  if(best && best.score>=4) return bangla?best.item.answerBn:best.item.answerEn;
-
-  try {
-    const [contentRows, itemRows]=await Promise.all([
-      sql`SELECT content_key,content_value FROM cms_content LIMIT 600`,
-      sql`SELECT module,title,description,subtitle FROM cms_items WHERE is_published=TRUE ORDER BY sort_order,id LIMIT 180`
-    ]);
-    const docs:Array<{title:string;body:string;module?:string}>=[];
-    for(const row of contentRows) if(row.content_value) docs.push({title:String(row.content_key||"Portfolio content"),body:String(row.content_value)});
-    for(const row of itemRows) docs.push({title:String(row.title||row.module||"Portfolio item"),body:[row.subtitle,row.description].filter(Boolean).join(". "),module:String(row.module||"")});
-    if(/service|সেবা|কী কী কাজ|what do you do/i.test(question)){
-      const services=docs.filter(d=>d.module==="services"&&d.title&&d.body).slice(0,12);
-      if(services.length) return (bangla?"Portfolio-এ উল্লেখিত service গুলো:\n":"Services listed in the portfolio:\n")+services.map(d=>"• "+d.title+": "+d.body.slice(0,280)).join("\n");
-    }
-    const matches=docs.map(d=>({d,score:scoreText(query,d.title+" "+d.body)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
-    if(matches.length&&matches[0].score>=5){
-      const top=matches[0].d;
-      const snippet=top.body.replace(/\s+/g," ").slice(0,650);
-      return (bangla?"Portfolio content অনুযায়ী":"According to the portfolio content")+": "+top.title+" — "+snippet;
-    }
-  } catch(error) { console.error("Chat knowledge retrieval failed",error); }
-  return fallback(question);
+async function answerQuestion(sql: any, question: string, context: string, preferredLanguage = "auto") {
+ const query=(question+" "+context).slice(-1800);
+ const bangla=preferredLanguage==="bn" || (preferredLanguage==="auto" && isBanglaQuestion(question));
+ if(helpIntent(question)) {
+  return bangla
+   ? "আমি আপনাকে এই বিষয়গুলোতে সাহায্য করতে পারি:\n\n১. WordPress website তৈরি, redesign ও Elementor customization\n২. WooCommerce ও Shopify store setup/management\n৩. Wix website design ও maintenance\n৪. Website speed, SEO basics ও troubleshooting\n৫. B2B lead generation, web research ও data entry\n৬. Project scope, কাজের ধাপ, সম্ভাব্য timeline ও quotation process\n৭. Portfolio, কাজের নমুনা ও যোগাযোগের তথ্য\n\nশুরু করতে পারেন এভাবে: “আমার একটি WordPress website দরকার”, “Shopify store update করতে হবে”, অথবা “B2B lead list তৈরি করতে চাই”। আপনার requirement বলুন, আমি পরবর্তী ধাপ বুঝিয়ে দেব।"
+   : "I can help you with:\n\n1. WordPress website builds, redesigns and Elementor customization\n2. WooCommerce and Shopify store setup or management\n3. Wix website design and maintenance\n4. Website speed, SEO basics and troubleshooting\n5. B2B lead generation, web research and data entry\n6. Project scope, workflow, estimated timelines and the quote process\n7. Portfolio examples and contact details\n\nTry asking: “I need a WordPress website”, “I need help updating my Shopify store”, or “I need a targeted B2B lead list”. Tell me your goal and I’ll guide you to the next step.";
+ }
+ if(servicesIntent(question)) {
+  return bangla
+   ? "Salman-এর প্রধান service:\n• WordPress ও WooCommerce website development\n• Website design, redesign ও maintenance\n• Shopify ও Wix store/website management\n• B2B lead generation ও prospect research\n• Data entry, web research ও spreadsheet cleanup\n\nকোন service দরকার এবং আপনার project-এর লক্ষ্য কী—বলুন।"
+   : "Salman’s main services include:\n• WordPress and WooCommerce development\n• Website design, redesign and maintenance\n• Shopify and Wix store or website management\n• B2B lead generation and prospect research\n• Data entry, web research and spreadsheet cleanup\n\nTell me which service you need and what you want to achieve.";
+ }
+ const ranked=KNOWLEDGE.map(item=>({item,score:scoreText(question,item.title+" "+item.keywords.join(" "),item.keywords)})).sort((a,b)=>b.score-a.score);
+ const best=ranked[0];
+ if(best && best.score>=4) return bangla?best.item.answerBn:best.item.answerEn;
+ try {
+  const [contentRows,itemRows]=await Promise.all([
+   sql\`SELECT content_key,content_value FROM cms_content LIMIT 600\`,
+   sql\`SELECT module,title,description,subtitle FROM cms_items WHERE is_published=TRUE ORDER BY sort_order,id LIMIT 180\`
+  ]);
+  const docs:Array<{title:string;body:string;module?:string}>=[];
+  for(const row of contentRows) if(row.content_value) docs.push({title:String(row.content_key||"Portfolio content"),body:String(row.content_value)});
+  for(const row of itemRows) docs.push({title:String(row.title||row.module||"Portfolio item"),body:[row.subtitle,row.description].filter(Boolean).join(". "),module:String(row.module||"")});
+  if(servicesIntent(question) || /service|সেবা|কী কী কাজ|what do you do/i.test(question)) {
+   const services=docs.filter(d=>d.module==="services"&&d.title&&d.body).slice(0,12);
+   if(services.length) return (bangla?"Portfolio-এ উল্লেখিত service গুলো:\n":"Services listed in the portfolio:\n")+services.map(d=>"• "+d.title+": "+d.body.slice(0,280)).join("\n");
+  }
+  const matches=docs.map(d=>({d,score:scoreText(query,d.title+" "+d.body)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+  if(matches.length&&matches[0].score>=5) {
+   const top=matches[0].d;
+   return (bangla?"Portfolio content অনুযায়ী":"According to the portfolio content")+": "+top.title+" — "+top.body.replace(/\s+/g," ").slice(0,650);
+  }
+ } catch(error) { console.error("Chat knowledge retrieval failed",error); }
+ return fallback(question,bangla);
 }
 
 export async function POST(req: NextRequest) {
