@@ -126,7 +126,8 @@ export async function POST(req: NextRequest) {
     const sql=db();
     if(!(await rateLimit(sql,hashIp(ipOf(req)),"chat",10,10))) return NextResponse.json({error:"You've sent many questions. Please wait a few minutes and try again."},{status:429});
     if(!(await rateLimit(sql,hashIp("global"),"chat-global",100,1440))) return NextResponse.json({error:"The website chat has reached its daily usage limit. Please use the contact form."},{status:429});
-    const preferredLanguage=["bn","en","auto"].includes(body.language)?body.language:"auto";\n    const answer=await answerQuestion(sql,question,context,preferredLanguage);
+    const preferredLanguage=["bn","en","auto"].includes(body.language)?body.language:"auto";
+    const answer=await answerQuestion(sql,question,context,preferredLanguage);
     return NextResponse.json({ok:true,answer,mode:"free-portfolio-knowledge"});
   } catch(error) {
     console.error("Free chat request failed",error);
