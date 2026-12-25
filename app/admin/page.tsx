@@ -19,6 +19,7 @@ const clip=(s:string,n=36)=>s&&s.length>n?s.slice(0,n-1)+"…":s||"—";
 
 export default async function AdminDashboard(){
  const session=await getAdminSession();if(!session)redirect("/admin/login");
+ const displayName="Salman";
  let connected=true;let stats={content:0,orders:0,profiles:0,messages:0,unread:0,templates:0,revenue:0,items:0};let orders:Order[]=[];let messages:Message[]=[];
  try{if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL missing");const sql=neon(process.env.DATABASE_URL);const [s,o,m]=await Promise.all([
  sql`SELECT (SELECT COUNT(*)::int FROM cms_content) content,(SELECT COUNT(*)::int FROM cms_fiverr_orders) orders,(SELECT COUNT(*)::int FROM cms_fiverr_profiles) profiles,(SELECT COUNT(*)::int FROM cms_messages) messages,(SELECT COUNT(*)::int FROM cms_messages WHERE is_read=FALSE) unread,(SELECT COUNT(*)::int FROM cms_private_templates) templates,(SELECT COUNT(*)::int FROM cms_items) items,(SELECT COALESCE(SUM(net_amount),0)::float FROM cms_fiverr_orders) revenue`,
@@ -70,17 +71,9 @@ export default async function AdminDashboard(){
  `}
 </style>
 
- <div className="main"><header className="top"><div className="crumb">WORKSPACE&nbsp; / &nbsp;<b>Overview</b></div><div className="righttop"><div className="dbstate"><span className={"light "+(connected?"":"off")}/>{connected?"Database connected":"Database unavailable"}</div><div className="profile"><div className="avatar">{session.username.slice(0,1).toUpperCase()}</div><span>{session.username}</span></div><form action="/api/admin/logout" method="post"><button className="logout">Sign out</button></form></div></header>
- <section className="body"><div className="welcome"><div className="welcome-copy"><div className="eyebrow">YOUR CONTROL CENTER</div><h1>Welcome back, {session.username} <span>✦</span></h1><p>Manage your portfolio, client activity and business operations from one place.</p></div><div className="welcome-actions"><Link className="action" href="/admin/content">✎ Edit portfolio</Link><Link className="action alt" href="/admin/collections">＋ Manage collections</Link></div></div>
- <section className="taskbar" aria-label="Common tasks">
- <div className="taskintro"><span className="taskbadge">✦</span><div><b>Pick up where you left off</b><small>Common actions, one click away</small></div></div>
- <div className="tasklinks">
-  <Link href="/admin/content">＋ Add content</Link>
-  <Link href="/admin/manage/orders">↗ View orders</Link>
-  <Link href="/admin/manage/messages">✉ Check messages{stats.unread>0? ` · ${stats.unread}`: ""}</Link>
-  <Link href="/admin/media">▧ Open media</Link>
- </div>
-</section>
+ <div className="main"><header className="top"><div className="crumb">WORKSPACE&nbsp; / &nbsp;<b>Overview</b></div><div className="righttop"><div className="dbstate"><span className={"light "+(connected?"":"off")}/>{connected?"Database connected":"Database unavailable"}</div><div className="profile"><div className="avatar">{displayName.slice(0,1).toUpperCase()}</div><span>{displayName}</span></div><form action="/api/admin/logout" method="post"><button className="logout">Sign out</button></form></div></header>
+ <section className="body"><div className="welcome"><div className="welcome-copy"><div className="eyebrow">YOUR CONTROL CENTER</div><h1>Welcome back, {displayName} <span>✦</span></h1><p>Manage your portfolio, client activity and business operations from one place.</p></div><div className="welcome-actions"><Link className="action" href="/admin/content">✎ Edit portfolio</Link><Link className="action alt" href="/admin/collections">＋ Manage collections</Link></div></div>
+
 <div className="sectionhead"><div><h2>Business overview</h2><p>Live figures from your existing Neon database</p></div><Link className="mutedlink" href="/admin/analytics">View analytics →</Link></div>
  <div className="stats">{cards.map(([label,value,sub,icon,tone])=>{const href=label==="Net earnings"||label==="Fiverr orders"?"/admin/manage/orders":label==="Portfolio content"?"/admin/content":label==="Messages"?"/admin/manage/messages":label==="Fiverr profiles"?"/admin/manage/profiles":"/admin/collections";return <Link className="stat statlink" href={href} key={label} aria-label={`${label}: ${value}. Open related page`}><div className="stathead"><span className="statlabel">{label}</span><span className={"statico "+tone}>{icon}</span></div><div className="statvalue">{value}</div><div className="statsub">{sub}</div><span className="statgo">Open details ↗</span></Link>})}</div>
  <div className="grid"><section className="panel"><div className="panelhead"><h3>Recent Fiverr orders</h3><Link className="mutedlink" href="/admin/manage/orders">View all →</Link></div><div className="tablewrap"><table><thead><tr><th>Order ID</th><th>Client</th><th>Project</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td><strong>#{clip(o.order_id,15)}</strong></td><td>{clip(o.client_username,16)}</td><td>{clip(o.project_title,24)}</td><td><strong>{money(o.amount)}</strong></td><td><span className={"pill "+(/complete|delivered|done/i.test(o.status)?"good":/pending|progress/i.test(o.status)?"wait":"")}>{o.status||"Unknown"}</span></td><td>{date(o.created_at)}</td></tr>)}</tbody></table>{!orders.length&&<div className="empty">No order records found.</div>}</div></section>
