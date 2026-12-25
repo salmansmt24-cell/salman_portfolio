@@ -63,7 +63,7 @@ function scoreText(question: string, doc: string, keywords: string[] = []) {
 }
 function isBanglaQuestion(question: string, context = "") {
  const q=(question+" "+context).toLowerCase();
- return /[\u0980-\u09ff]/.test(question) || /\b(amake|ami|tumi|tomar|kivabe|ki vabe|ki ki|korte paro|korbo|chai|lagbe|koto|dam|kaj|seba|jogajog|bangla|bhalo|ache|ki koren|ki koro)\b/.test(q);
+ return /[\u0980-\u09ff]/.test(question) || /\b(amake|amar|amra|ami|apni|tumi|tomar|tomake|kivabe|kibhabe|ki vabe|ki ki|korte paro|korben|korbo|korbe|chai|lagbe|dorkar|koto|dam|kaj|kajer|seba|jogajog|bangla|bhalo|ache|ase|hobe|hoy|den|bolun|janan|parben|koren|korcho|kortesi|hocche|hoche)\b/.test(q);
 }
 function helpIntent(question: string) {
  const q=question.toLowerCase();
