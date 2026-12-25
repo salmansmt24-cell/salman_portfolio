@@ -1,4 +1,5 @@
 import "./admin-pages.css";
+import "./admin-v2.css";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
