@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
   try {
     const sql = await database(), p = parsed.value;
     const rows = await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
-      VALUES(${p.title},${p.slug},${p.excerpt},${p.content},${p.featuredImage},${p.imageAlt},${p.author},${p.status},${p.status === "published" ? p.publishedAt : null})
+      VALUES(${p.title},${p.slug},${p.excerpt},${p.content},${p.featuredImage},${p.imageAlt},${p.author},${p.status},${p.status === "published" ? (p.publishedAt ?? new Date()) : null})
       RETURNING id,title,slug,status,published_at AS "publishedAt"`;
     return NextResponse.json({ ok: true, post: rows[0] }, { status: 201 });
   } catch (error: any) {
