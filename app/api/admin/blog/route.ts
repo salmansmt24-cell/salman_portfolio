@@ -28,15 +28,15 @@ async function database() {
 }
 async function seedStarterPosts(sql: any) {
   await sql`CREATE TABLE IF NOT EXISTS cms_blog_meta(meta_key VARCHAR(100) PRIMARY KEY,meta_value TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
-  const marker = await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded' LIMIT 1` as any[];
+  const marker = await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded_v2' LIMIT 1` as any[];
   if (marker.length) return;
   for (const article of blogSeedPosts) {
     const content = article.sections.map((section: any) => "## " + section[0] + "\n\n" + section.slice(1).join("\n\n")).join("\n\n");
     await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
-      VALUES(${article.title},${article.slug},${article.excerpt},${content},${"/assets/images/salman-profile.png"},${"Portrait of Md. Salman Dewan"},${"Md. Salman Dewan"},${"published"},NOW())
-      ON CONFLICT(slug) DO NOTHING`;
+      VALUES(${article.title},${article.slug},${article.excerpt},${content},${article.image},${article.imageAlt},${"Md. Salman Dewan"},${"published"},NOW())
+      ON CONFLICT(slug) DO UPDATE SET featured_image=EXCLUDED.featured_image,image_alt=EXCLUDED.image_alt`;
   }
-  await sql`INSERT INTO cms_blog_meta(meta_key,meta_value) VALUES('starter_posts_seeded','yes') ON CONFLICT(meta_key) DO NOTHING`;
+  await sql`INSERT INTO cms_blog_meta(meta_key,meta_value) VALUES('starter_posts_seeded_v2','yes') ON CONFLICT(meta_key) DO NOTHING`;
 }
 async function authorized(req: NextRequest) {
   if (!(await getAdminSession())) return false;
