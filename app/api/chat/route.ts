@@ -96,8 +96,8 @@ async function answerQuestion(sql: any, question: string, context: string, prefe
  if(best && best.score>=4) return bangla?best.item.answerBn:best.item.answerEn;
  try {
   const [contentRows,itemRows]=await Promise.all([
-   sql`SELECT content_key,content_value FROM cms_content LIMIT 600\`,
-   sql`SELECT module,title,description,subtitle FROM cms_items WHERE is_published=TRUE ORDER BY sort_order,id LIMIT 180\`
+   sql`SELECT content_key,content_value FROM cms_content LIMIT 600`,
+   sql`SELECT module,title,description,subtitle FROM cms_items WHERE is_published=TRUE ORDER BY sort_order,id LIMIT 180`
   ]);
   const docs:Array<{title:string;body:string;module?:string}>=[];
   for(const row of contentRows) if(row.content_value) docs.push({title:String(row.content_key||"Portfolio content"),body:String(row.content_value)});
