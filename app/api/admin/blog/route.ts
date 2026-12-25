@@ -28,7 +28,7 @@ async function database() {
 }
 async function seedStarterPosts(sql: ReturnType<typeof neon>) {
   await sql`CREATE TABLE IF NOT EXISTS cms_blog_meta(meta_key VARCHAR(100) PRIMARY KEY,meta_value TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
-  const marker = await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded' LIMIT 1`;
+  const marker = await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded' LIMIT 1` as any[];
   if (marker.length) return;
   for (const article of blogSeedPosts) {
     const content = article.sections.map((section: any) => "## " + section[0] + "\n\n" + section.slice(1).join("\n\n")).join("\n\n");
