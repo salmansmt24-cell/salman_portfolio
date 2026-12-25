@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (process.env.DATABASE_URL) {
     try {
       const sql = neon(process.env.DATABASE_URL);
-      const rows = await sql\`SELECT slug,updated_at FROM cms_blog_posts WHERE status='published' AND published_at<=NOW() ORDER BY published_at DESC\`;
+      const rows = await sql`SELECT slug,updated_at FROM cms_blog_posts WHERE status='published' AND published_at<=NOW() ORDER BY published_at DESC`;
       posts = rows as Array<{slug:string;updated_at?:string}>;
     } catch (error) {
       console.error("Sitemap blog lookup failed", error);
