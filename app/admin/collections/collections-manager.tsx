@@ -8,6 +8,7 @@ export type CollectionItem = {
 type Draft = Omit<CollectionItem,"id"|"created_at">;
 const MODULES = [
   {value:"services",label:"Services"},{value:"portfolio",label:"Portfolio"},
+  {value:"testimonials",label:"Testimonials"},{value:"faq",label:"FAQ"},
   {value:"skills",label:"Skills"},{value:"experience",label:"Experience"},{value:"education",label:"Education"},
 ];
 const blank = (module="services"):Draft=>({module,title:"",description:"",subtitle:"",image_path:"",link_url:"",sort_order:0,is_published:true});
