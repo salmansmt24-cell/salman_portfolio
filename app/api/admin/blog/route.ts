@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { getAdminSession } from "@/lib/admin-auth";
+import { blogSeedPosts } from "@/lib/blog-seed";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,18 @@ async function database() {
   )`;
   await sql`CREATE INDEX IF NOT EXISTS cms_blog_posts_public_idx ON cms_blog_posts(status,published_at DESC)`;
   return sql;
+}
+async function seedStarterPosts(sql: ReturnType<typeof neon>) {
+  await sql`CREATE TABLE IF NOT EXISTS cms_blog_meta(meta_key VARCHAR(100) PRIMARY KEY,meta_value TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+  const marker = await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded' LIMIT 1`;
+  if (marker.length) return;
+  for (const article of blogSeedPosts) {
+    const content = article.sections.map((section: any) => "## " + section[0] + "\n\n" + section.slice(1).join("\n\n")).join("\n\n");
+    await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
+      VALUES(${article.title},${article.slug},${article.excerpt},${content},${"/assets/images/salman-profile.png"},${"Portrait of Md. Salman Dewan"},${"Md. Salman Dewan"},${"published"},NOW())
+      ON CONFLICT(slug) DO NOTHING`;
+  }
+  await sql`INSERT INTO cms_blog_meta(meta_key,meta_value) VALUES('starter_posts_seeded','yes') ON CONFLICT(meta_key) DO NOTHING`;
 }
 async function authorized(req: NextRequest) {
   if (!(await getAdminSession())) return false;
@@ -63,6 +76,7 @@ export async function GET(req: NextRequest) {
   if (!(await authorized(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const sql = await database();
+    await seedStarterPosts(sql);
     const posts = await sql`SELECT id,title,slug,excerpt,content_markdown AS content,featured_image AS "featuredImage",image_alt AS "imageAlt",author_name AS author,status,published_at AS "publishedAt",created_at AS "createdAt",updated_at AS "updatedAt" FROM cms_blog_posts ORDER BY updated_at DESC,id DESC`;
     return NextResponse.json({ ok: true, posts });
   } catch (error) {
