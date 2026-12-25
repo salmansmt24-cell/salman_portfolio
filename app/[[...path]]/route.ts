@@ -130,21 +130,38 @@ export async function GET(request: Request) {
  // This default CMS starter article has no equivalent portfolio content.
  if (pathname === "/hello-world") return new Response("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8" } });
  if(pathname==="/sitemap.xml") {
-  const urls=["/"];
-  const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>"<url><loc>"+SITE+u+"</loc><changefreq>monthly</changefreq><priority>"+(u==="/"?"1":"0.8")+"</priority></url>").join("")+"</urlset>";
-  return new Response(xml,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600, s-maxage=3600"}});
+  const posts=await getPublishedPosts();
+  const urls=["/","/blog","/privacy-policy","/terms-and-conditions",...pages.map(p=>"/"+p.slug),...posts.map((p:any)=>"/blog/"+p.slug)];
+  const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>"<url><loc>"+SITE+u+"</loc><changefreq>"+(u==="/"?"monthly":"yearly")+"</changefreq><priority>"+(u==="/"?"1":u==="/blog"?"0.8":"0.7")+"</priority></url>").join("")+"</urlset>";
+  return new Response(xml,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=1800, s-maxage=1800"}});
  }
  if(pathname==="/robots.txt") return new Response("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: "+SITE+"/sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8"}});
- const sectionAnchors:Record<string,string>={about:"about",services:"services",portfolio:"portfolio",experience:"experience",skills:"skills",education:"education",contact:"contact","wordpress-development":"services","woocommerce-development":"services","shopify-store-management":"services","wix-website-design":"services","b2b-lead-generation":"services","website-management":"services"};
- if(pathname==="/blog") return new Response(blogIndexHtml(),{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
- const articleSlug=pathname.startsWith("/blog/")?pathname.slice("/blog/".length):"";
- const article=articles.find(item=>item.slug===articleSlug);
- if(article) return new Response(articleHtml(article),{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
+ const sectionAnchors:Record<string,string>={about:"about",services:"services",portfolio:"portfolio",experience:"experience",skills:"skills",education:"education",contact:"contact"};
+ if(pathname==="/blog") {
+  const posts=await getPublishedPosts();
+  const content=renderBlogIndex(posts);
+  const html=await siteShell(content,{title:"Blog & Website Guides | Md. Salman Dewan",description:"Practical articles about WordPress, website design, ecommerce, SEO and online business workflows by Md. Salman Dewan.",canonical:SITE+"/blog",image:IMAGE},true);
+  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
+ }
+ if(pathname.startsWith("/blog/")) {
+  const slug=pathname.slice("/blog/".length),posts=await getPublishedPosts(),post=posts.find((item:any)=>item.slug===slug);
+  if(!post)return new Response("Not Found",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  const rendered=renderBlogPost(post);
+  const html=await siteShell(rendered.content,{title:post.title+" | JS Salman",description:post.excerpt,canonical:SITE+"/blog/"+post.slug,image:post.featured_image||IMAGE,type:"article",schema:rendered.schema},true);
+  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
+ }
  const service=pages.find(item=>pathname==="/"+item.slug);
- if(service) return new Response(makePage(service),{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
+ if(service) {
+  const rendered=makePage(service),html=await siteShell(rendered.content,{title:service.title,description:service.description,canonical:SITE+"/"+service.slug,image:IMAGE,schema:rendered.schema});
+  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
+ }
+ if(legalPages[pathname]) {
+  const rendered=renderLegal(pathname),html=await siteShell(rendered.content,rendered.meta);
+  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","cache-control":"public, max-age=300"}});
+ }
  if(pathname!=="/") {
   const anchor=sectionAnchors[pathname.slice(1)];
-  return anchor?Response.redirect(SITE+"/#"+anchor,308):new Response("Not Found",{status:404});
+  return anchor?Response.redirect(SITE+"/#"+anchor,308):new Response("Not Found",{status:404,headers:{"x-robots-tag":"noindex"}});
  }
  const [template,defaultsRaw]=await Promise.all([readFile(path.join(process.cwd(),"public/template.html"),"utf8"),readFile(path.join(process.cwd(),"public/defaults.json"),"utf8")]);
  const defaults=JSON.parse(defaultsRaw) as Array<{key:string;value:string;type?:string}>;
