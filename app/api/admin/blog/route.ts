@@ -26,7 +26,7 @@ async function database() {
   await sql`CREATE INDEX IF NOT EXISTS cms_blog_posts_public_idx ON cms_blog_posts(status,published_at DESC)`;
   return sql;
 }
-async function seedStarterPosts(sql: ReturnType<typeof neon>) {
+async function seedStarterPosts(sql: any) {
   await sql`CREATE TABLE IF NOT EXISTS cms_blog_meta(meta_key VARCHAR(100) PRIMARY KEY,meta_value TEXT NOT NULL DEFAULT '',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   const marker = await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded' LIMIT 1` as any[];
   if (marker.length) return;
