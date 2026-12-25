@@ -5,6 +5,9 @@ export const dynamic = "force-dynamic";
 const base = "https://jssalman.online";
 const staticPaths = [
   "/", "/blog", "/privacy-policy", "/terms-and-conditions",
+  "/blog/wordpress-website-planning-checklist", "/blog/wordpress-speed-improvement-workflow",
+  "/blog/wordpress-seo-basics-for-business-websites", "/blog/wordpress-security-maintenance-checklist",
+  "/blog/woocommerce-product-page-seo-guide",
   "/wordpress-development", "/woocommerce-development", "/shopify-store-management",
   "/wix-website-design", "/b2b-lead-generation", "/website-management", "/web-design", "/lead-generation",
   "/data-entry-online-research", "/ecommerce-management", "/fiverr-platform-support",
@@ -27,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: path === "/" ? "monthly" as const : "yearly" as const,
       priority: path === "/" ? 1 : path === "/blog" ? 0.8 : 0.7,
     })),
-    ...posts.map((post) => ({
+    ...posts.filter((post) => !staticPaths.includes("/blog/" + post.slug)).map((post) => ({
       url: base + "/blog/" + post.slug,
       lastModified: post.updated_at ? new Date(post.updated_at) : new Date(),
       changeFrequency: "monthly" as const,
