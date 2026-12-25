@@ -91,6 +91,19 @@ function b2bAnswer(question: string, bangla: boolean) {
   ? "B2B lead generation-এ আপনার জন্য targeted company ও decision-maker list তৈরি করা হয়। আপনি চাইলে আমি process, business benefits, data fields, quality checking বা project শুরু করার requirements ব্যাখ্যা করতে পারি। কোন দিকটি জানতে চান?"
   : "B2B lead generation builds a targeted list of relevant companies and decision-makers. I can explain the workflow, business benefits, data fields, quality checks or project requirements. Which part would you like to explore?";
 }
+function websiteBenefitsIntent(question: string) {
+ const q=question.toLowerCase();
+ return /benefit|advantage|why.*website|website.*help|business.*website|website.*business|online presence|customer|sales|grow|উপকার|সুবিধা|লাভ|ওয়েবসাইট.*কেন|ওয়েবসাইট.*কেন|ওয়েবসাইট.*সুবিধা|ওয়েবসাইট.*সুবিধা|ওয়েবসাইট.*লাভ|ওয়েবসাইট.*লাভ|ওয়েবসাইট.*বানালে|ওয়েবসাইট.*বানালে|website banale|web site banale|website korle|web site korle/.test(q);
+}
+function identityIntent(question: string) {
+ const q=question.toLowerCase().trim();
+ return /^(who is|who's|tell me about|about salman|md\.?\s*salman|salman ke|salm(an)?\s*ke|who.*salman|পরিচয়|সালমান কে|সালমান সম্পর্কে|মোঃ? সালমান কে)/.test(q) || /who is md\.?\s*salman|md\.?\s*salman ke|সালমান কে/.test(q);
+}
+function websiteBenefitsAnswer(bangla: boolean) {
+ return bangla
+ ? "একটি professional website আপনার business-কে ২৪/৭ online presence দেয়। এর মাধ্যমে আপনি:\n\n১. **বিশ্বাসযোগ্যতা বাড়াতে পারেন:** আপনার service, কাজের নমুনা, review ও contact information এক জায়গায় দেখাতে পারবেন।\n২. **নতুন customer পেতে পারেন:** Google search ও social media থেকে মানুষ আপনার website-এ এসে service জানতে ও enquiry করতে পারবে।\n৩. **নিজের মতো করে business উপস্থাপন করতে পারেন:** Brand, portfolio, pricing approach, FAQ ও case study সাজাতে পারবেন।\n৪. **সময় বাঁচাতে পারেন:** Contact form, appointment request, product catalogue ও common প্রশ্নের উত্তর স্বয়ংক্রিয়ভাবে দেখানো যায়।\n৫. **Online sale করতে পারেন:** WooCommerce/Shopify-এর মতো platform দিয়ে product, cart, checkout ও order management করা যায়।\n৬. **ফলাফল মাপতে পারেন:** Analytics দিয়ে visitor, popular page ও enquiry track করা যায়।\n\nতবে website বানালেই customer বা sales নিশ্চিত হয় না—ভালো content, SEO, marketing, user experience ও নিয়মিত maintenance দরকার। Salman আপনার লক্ষ্য অনুযায়ী WordPress/WooCommerce বা উপযুক্ত platform সাজেস্ট করতে পারেন। আপনার business কী ধরনের?"
+ : "A professional website gives your business an always-available online presence. It can help you:\n\n1. **Build credibility:** Present your services, work samples, reviews and contact details in one place.\n2. **Attract potential customers:** People from Google and social media can learn about your offer and send enquiries.\n3. **Control your brand presentation:** Organize your portfolio, service pages, FAQs and case studies around your business.\n4. **Save time:** Use contact forms, appointment requests, product catalogues and helpful FAQs to handle routine enquiries.\n5. **Sell online:** Platforms such as WooCommerce or Shopify support product listings, carts, checkout and order management.\n6. **Measure performance:** Analytics can show visits, popular pages and enquiry activity.\n\nA website alone does not guarantee customers or sales; useful content, SEO, marketing, good user experience and ongoing maintenance matter too. Salman can discuss WordPress/WooCommerce or another suitable platform based on your goal. What kind of business do you run?";
+}
 function fallback(question: string, bangla = isBanglaQuestion(question)) {
  return bangla
   ? "আমি Salman-এর portfolio ও website services বিষয়ে সাহায্য করতে পারি। WordPress, Shopify, website management, lead generation, pricing, project process বা যোগাযোগ সম্পর্কে প্রশ্ন করুন। অন্য বিষয়ে নিশ্চিত উত্তর না দিয়ে Contact Form ব্যবহার করতে বলব।"
@@ -99,6 +112,10 @@ function fallback(question: string, bangla = isBanglaQuestion(question)) {
 async function answerQuestion(sql: any, question: string, context: string, preferredLanguage = "auto") {
  const query=(question+" "+context).slice(-1800);
  const bangla=preferredLanguage==="bn" || (preferredLanguage==="auto" && isBanglaQuestion(question));
+ if(websiteBenefitsIntent(question)) return websiteBenefitsAnswer(bangla);
+ if(identityIntent(question)) return bangla
+  ? "Md. Salman Dewan একজন Bangladesh-based web ও digital services professional। তাঁর portfolio-তে WordPress ও WooCommerce development, website design/maintenance, Shopify ও Wix management, B2B lead generation এবং web research/data entry service তুলে ধরা হয়েছে। তাঁর নির্দিষ্ট কাজের নমুনা Portfolio section-এ দেখতে পারেন; project enquiry-এর জন্য Contact Form ব্যবহার করুন।"
+  : "Md. Salman Dewan is a Bangladesh-based web and digital services professional. His portfolio highlights WordPress and WooCommerce development, website design and maintenance, Shopify and Wix management, B2B lead generation, and web research/data entry. You can review work samples in the Portfolio section or use the Contact Form for a project enquiry.";
  if(helpIntent(question)) {
   return bangla
    ? "আমি আপনাকে এই বিষয়গুলোতে সাহায্য করতে পারি:\n\n১. WordPress website তৈরি, redesign ও Elementor customization\n২. WooCommerce ও Shopify store setup/management\n৩. Wix website design ও maintenance\n৪. Website speed, SEO basics ও troubleshooting\n৫. B2B lead generation, web research ও data entry\n৬. Project scope, কাজের ধাপ, সম্ভাব্য timeline ও quotation process\n৭. Portfolio, কাজের নমুনা ও যোগাযোগের তথ্য\n\nশুরু করতে পারেন এভাবে: “আমার একটি WordPress website দরকার”, “Shopify store update করতে হবে”, অথবা “B2B lead list তৈরি করতে চাই”। আপনার requirement বলুন, আমি পরবর্তী ধাপ বুঝিয়ে দেব।"
@@ -112,7 +129,7 @@ async function answerQuestion(sql: any, question: string, context: string, prefe
  if(b2bIntent(question)) return b2bAnswer(question,bangla);
  const ranked=KNOWLEDGE.map(item=>({item,score:scoreText(question,item.title+" "+item.keywords.join(" "),item.keywords)})).sort((a,b)=>b.score-a.score);
  const best=ranked[0];
- if(best && best.score>=4) return bangla?best.item.answerBn:best.item.answerEn;
+ if(best && best.score>=7) return bangla?best.item.answerBn:best.item.answerEn;
  try {
   const [contentRows,itemRows]=await Promise.all([
    sql`SELECT content_key,content_value FROM cms_content LIMIT 600`,
@@ -146,7 +163,7 @@ async function answerQuestion(sql: any, question: string, context: string, prefe
       temperature:0.35,
       max_tokens:650,
       messages:[
-       {role:"system",content:"You are Salman’s AI Assistant for https://jssalman.online, a portfolio and project-enquiry assistant for Md. Salman Dewan in Bangladesh. Answer only about his verified portfolio, WordPress/WooCommerce/Shopify/Wix services, website management, B2B lead generation, web research, project process, pricing approach, portfolio and contact. Do not invent prices, clients, credentials, availability, guarantees, contact details, or project outcomes. If a detail is not present in the provided portfolio knowledge, say you cannot confirm it and direct the visitor to the website Contact Form. Never claim to have submitted a form or contacted Salman. Be concise, helpful, and professional. Reply in "+(bangla?"Bangla (natural Bangla with common technical English terms)":"English")+". Use the previous conversation only to understand follow-up questions. Portfolio knowledge: "+KNOWLEDGE.map(k=>k.title+": "+k.answerEn).join("\\n")},
+       {role:"system",content:"You are Salman’s helpful portfolio and website-services assistant for https://jssalman.online, representing Md. Salman Dewan in Bangladesh. Understand natural follow-up questions in Bangla, Banglish (Bangla written with Latin letters), and English. Answer relevant questions conversationally, not only exact FAQ keywords. You may explain general, well-established benefits and workflows of websites, WordPress, WooCommerce, Shopify, Wix, website design, maintenance, SEO basics, lead generation, web research and data entry, while clearly distinguishing general guidance from Salman’s confirmed services. If a visitor shares an external URL such as a reference website, acknowledge it and explain how it can be used as a design/functionality reference; do not claim Salman built, owns, manages or has verified that site unless the portfolio knowledge explicitly confirms it. Do not invent prices, clients, credentials, availability, guarantees, contact details, or project outcomes. If asked for an unverified personal or project-specific fact, say you cannot confirm it and direct the visitor to the Contact Form. Never claim to have submitted a form or contacted Salman. Explain benefits realistically; never guarantee traffic, rankings, customers or sales. Be concise, useful, and ask one relevant follow-up question when helpful. Reply in "+(bangla?"Bangla (natural Bangla with common technical English terms)":"English")+". Use the previous conversation only to understand follow-up questions. Portfolio knowledge: "+KNOWLEDGE.map(k=>k.title+": "+k.answerEn).join("\\n")},
        ...(context ? [{role:"user",content:"Earlier conversation context: "+context.slice(0,1200)}] : []),
        {role:"user",content:question}
       ]
