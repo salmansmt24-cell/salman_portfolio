@@ -61,7 +61,19 @@ function scoreText(question: string, doc: string, keywords: string[] = []) {
   if(qWords.size) score+=overlap/qWords.size*3;
   return score;
 }
-function fallback(question: string) {
+function isBanglaQuestion(question: string, context = "") {
+ const q=(question+" "+context).toLowerCase();
+ return /[\\u0980-\\u09ff]/.test(question) || /\\b(amake|ami|tumi|tomar|kivabe|ki vabe|ki ki|korte paro|korbo|chai|lagbe|koto|dam|kaj|seba|jogajog|bangla|bhalo|ache|ki koren|ki koro)\\b/.test(q);
+}
+function helpIntent(question: string) {
+ const q=question.toLowerCase();
+ return /how can (you|i) help|what can you do|how do you help|help me|amake.*help|ami.*help|tumi.*help|tomar.*help|kivabe.*help|ki vabe.*help|ki ki.*help|কি.*সাহায্য|কীভাবে.*সাহায্য|কিভাবে.*সাহায্য|কী কী.*করতে পারো|কি কি.*করতে পারো/.test(q);
+}
+function servicesIntent(question: string) {
+ const q=question.toLowerCase();
+ return /what services|list.*services|your services|services.*offer|what do you do|ki ki kaj|ki ki service|ki ki services|ki dhoroner kaj|কী কী সেবা|কি কি সেবা|কোন কোন সেবা|কী কী কাজ|কি কি কাজ|কী ধরনের কাজ/.test(q);
+}
+\nfunction fallback(question: string) {
   const bangla=/[\u0980-\u09FF]/.test(question);
   return bangla
     ?"আমি Salman-এর portfolio ও website services বিষয়ে সাহায্য করতে পারি, কিন্তু এই free setup-এ unrestricted general AI নেই—তাই সব ধরনের প্রশ্নের সঠিক উত্তর দেওয়ার দাবি করছি না। WordPress, Shopify, website management, lead generation, pricing বা project process সম্পর্কে জিজ্ঞেস করুন; অন্য বিষয়ে Contact Form-এ message পাঠাতে পারেন।"
@@ -98,7 +110,7 @@ async function answerQuestion(sql: any, question: string, context: string) {
 
 export async function POST(req: NextRequest) {
   let body:any; try { body=await req.json(); } catch { return NextResponse.json({error:"Invalid request."},{status:400}); }
-  const messages=Array.isArray(body.messages)?body.messages.slice(-12):[];
+  const messages=Array.isArray(body.messages)?body.messages.slice(-10).filter((m:any)=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:m.content.slice(0,1200)})):[];
   const last=[...messages].reverse().find((m:any)=>m?.role==="user");
   const question=typeof last?.content==="string"?last.content.trim().slice(0,1200):"";
   if(!question) return NextResponse.json({error:"Please enter a question."},{status:400});
@@ -107,7 +119,7 @@ export async function POST(req: NextRequest) {
     const sql=db();
     if(!(await rateLimit(sql,hashIp(ipOf(req)),"chat",10,10))) return NextResponse.json({error:"You've sent many questions. Please wait a few minutes and try again."},{status:429});
     if(!(await rateLimit(sql,hashIp("global"),"chat-global",100,1440))) return NextResponse.json({error:"The website chat has reached its daily usage limit. Please use the contact form."},{status:429});
-    const answer=await answerQuestion(sql,question,context);
+    const preferredLanguage=["bn","en","auto"].includes(body.language)?body.language:"auto";\n    const answer=await answerQuestion(sql,question,context,preferredLanguage);
     return NextResponse.json({ok:true,answer,mode:"free-portfolio-knowledge"});
   } catch(error) {
     console.error("Free chat request failed",error);
