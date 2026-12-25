@@ -24,7 +24,7 @@ export default function AdminChrome({ children }: { children: React.ReactNode })
     <aside className="admin-global-sidebar" aria-label="Admin navigation">
       <Link href="/admin" className="admin-global-brand">
         <span className="admin-global-mark"><i /><b /></span>
-        <span><strong>Md. Salman</strong><small>Admin Panel</small></span>
+        <span><strong>JS SALMAN</strong><small>Admin Panel</small></span>
       </Link>
       <nav className="admin-global-nav">
         {links.map(([label, href, icon]) => {
@@ -41,7 +41,7 @@ export default function AdminChrome({ children }: { children: React.ReactNode })
         <p>Keep going, you’re doing<br/>great!</p>
         <Link href="/">View Site <span>→</span></Link>
       </div>
-      <div className="admin-global-footer">© {new Date().getFullYear()} Md. Salman</div>
+      <div className="admin-global-footer">© {new Date().getFullYear()} JS SALMAN</div>
     </aside>
     <div className="admin-workspace-content">{children}</div>
   </div>;
