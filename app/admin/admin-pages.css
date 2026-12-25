@@ -167,3 +167,26 @@
 .admin-workspace-content .content-management-page button{cursor:pointer}
 @media(max-width:900px){.admin-workspace-content .analytics-panels{grid-template-columns:1fr}.admin-workspace-content .records-workspace{grid-template-columns:1fr!important}}
 @media(max-width:600px){.admin-workspace-content .content-management-page .content-summary{grid-template-columns:1fr}.admin-workspace-content .analytics-panel,.admin-workspace-content .sync-history-panel{padding:15px}.admin-workspace-content .records-workspace>form,.admin-workspace-content .records-workspace>section{padding:14px!important}}
+
+/* Original November 23 CMS workspace navigation */
+.admin-workspace{--aw-ink:#18243a;--aw-muted:#78859a;--aw-line:#e7ebf2;--aw-accent:#635bdb;min-height:100vh;background:#f5f7fb;color:var(--aw-ink)}
+.admin-global-sidebar{position:fixed;inset:0 auto 0 0;width:252px;z-index:80;display:flex;flex-direction:column;padding:21px 14px 15px;background:linear-gradient(180deg,#111a2e 0%,#17233b 100%);color:#aeb9cc;box-shadow:8px 0 30px rgba(18,30,55,.08)}
+.admin-global-brand{display:flex;align-items:center;gap:11px;padding:3px 9px 22px;border-bottom:1px solid rgba(222,232,250,.11);color:white;text-decoration:none}
+.admin-global-mark{width:41px;height:41px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#8a78ff,#428ee8);color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 22px rgba(82,104,221,.3)}
+.admin-global-brand strong{display:block;font-size:11px;letter-spacing:1px;color:#fff}
+.admin-global-brand small{display:block;color:#8391aa;font-size:9px;margin-top:4px}
+.admin-global-nav{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:5px 0 12px;scrollbar-width:thin;scrollbar-color:#34415c transparent}
+.admin-global-group{margin-top:22px}
+.admin-global-group h2{margin:0;padding:0 11px 8px;color:#71809a;font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.admin-global-link{position:relative;display:flex;align-items:center;gap:10px;min-height:38px;margin:3px 0;padding:7px 10px;border-radius:9px;color:#aab6ca;text-decoration:none;font-size:11px;font-weight:600;transition:background .16s,color .16s,transform .16s}
+.admin-global-link:hover{background:rgba(255,255,255,.075);color:#fff;transform:translateX(2px)}
+.admin-global-link.active{background:linear-gradient(100deg,rgba(101,119,184,.43),rgba(61,82,128,.35));color:#fff;box-shadow:inset 3px 0 #9b8cff}
+.admin-global-icon{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border-radius:7px;background:#26334c;color:#aebbe0;font-size:13px}
+.admin-global-link.active .admin-global-icon{background:#6477ad;color:#fff}
+.admin-global-current{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#a99bff}
+.admin-global-footer{border-top:1px solid rgba(222,232,250,.11);padding:13px 10px 0;color:#aebbd0;font-size:10px}
+.admin-global-footer small{display:block;margin:4px 0 0 14px;color:#75839c;font-size:9px}
+.admin-global-status{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#36c79a;box-shadow:0 0 0 4px rgba(54,199,154,.12)}
+.admin-workspace-content{min-height:100vh;margin-left:252px;min-width:0}
+@media(max-width:1050px){.admin-global-sidebar{width:220px}.admin-workspace-content{margin-left:220px}}
+@media(max-width:720px){.admin-global-sidebar{position:sticky;inset:auto;width:100%;height:auto;min-height:0;padding:10px 12px 8px;box-shadow:0 5px 20px rgba(18,30,55,.1)}.admin-global-brand{padding:0 4px 9px;border-bottom:0}.admin-global-mark{width:34px;height:34px;border-radius:10px;font-size:16px}.admin-global-brand strong{font-size:10px}.admin-global-brand small{font-size:8px}.admin-global-nav{display:flex;gap:15px;overflow-x:auto;overflow-y:hidden;padding:5px 0 2px}.admin-global-group{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin:0}.admin-global-group h2{display:none}.admin-global-link{flex:0 0 auto;min-height:33px;margin:0;padding:6px 9px;font-size:10px;white-space:nowrap}.admin-global-icon{width:19px;height:19px;flex-basis:19px;font-size:11px}.admin-global-footer{display:none}.admin-workspace-content{margin-left:0}}
