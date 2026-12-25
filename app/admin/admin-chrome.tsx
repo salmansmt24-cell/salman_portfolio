@@ -21,7 +21,7 @@ export default function AdminChrome({ children }: { children: React.ReactNode })
         {links.map(([label, href, icon]) => {
           const active = href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
           return <Link key={href} href={href} className={active ? "admin-global-link active" : "admin-global-link"} aria-current={active ? "page" : undefined}>
-            <span className="admin-global-icon" aria-hidden="true">{icon}</span><span>{label}</span>{label === "Manage Content" || label === "Settings" || label === "Appearance" || label === "Tools" ? <span className="admin-global-chevron">›</span> : null}
+            <span className="admin-global-icon" aria-hidden="true">{icon}</span><span>{label}</span>{label === "Manage Content" ? <span className="admin-global-chevron">›</span> : null}
           </Link>;
         })}
       </nav>
