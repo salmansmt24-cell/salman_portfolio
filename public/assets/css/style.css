@@ -3638,3 +3638,109 @@ section[id] {
   .hero-stats b { font-size: 11px; }
   .hero-stats small { font-size: 6px; }
 }
+
+
+/* Website Guides & Tutorials — dedicated card and CTA layout */
+.guide-section .row.align-items-end { row-gap: 18px; }
+.guide-section .guide-all-link {
+  min-height: 42px;
+  padding: 10px 17px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.guide-section .guide-card {
+  height: 100%;
+  min-height: 204px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  column-gap: 15px;
+  row-gap: 15px;
+  opacity: 1;
+  transform: none;
+}
+.guide-section .guide-card .service-ico {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  font-size: 16px;
+}
+.guide-section .guide-card > div:not(.service-ico) {
+  grid-column: 2;
+  min-width: 0;
+}
+.guide-section .guide-card h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.guide-section .guide-card p {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0;
+}
+.guide-section .guide-card > a.guide-link {
+  grid-column: 2;
+  justify-self: start;
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 1px solid rgba(104, 207, 255, .34);
+  border-radius: 999px;
+  background: rgba(48, 91, 157, .48);
+  color: #eaf8ff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.guide-section .guide-card > a.guide-link i { font-size: 13px; }
+.guide-section .guide-card > a.guide-link:hover,
+.guide-section .guide-card > a.guide-link:focus-visible {
+  color: #071a31;
+  background: #70e5f1;
+  border-color: #70e5f1;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(31, 201, 237, .2);
+}
+.guide-section .guide-card > a.guide-link:focus-visible,
+.guide-section .guide-all-link:focus-visible {
+  outline: 3px solid rgba(112, 229, 241, .55);
+  outline-offset: 3px;
+}
+@media (max-width: 991px) {
+  .guide-section .guide-card { min-height: 194px; padding: 18px; }
+  .guide-section .guide-card h3 { font-size: 15px; }
+  .guide-section .guide-card p { font-size: 12px; }
+}
+@media (max-width: 575px) {
+  .guide-section .row.align-items-end { align-items: flex-start !important; }
+  .guide-section .guide-all-link { margin-top: 2px; }
+  .guide-section .guide-card {
+    min-height: 0;
+    padding: 18px;
+    grid-template-columns: 38px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 13px;
+  }
+  .guide-section .guide-card .service-ico { width: 38px; height: 38px; }
+  .guide-section .guide-card h3 { font-size: 15px; }
+  .guide-section .guide-card p { font-size: 12px; line-height: 1.6; }
+  .guide-section .guide-card > a.guide-link { min-height: 40px; font-size: 12px; }
+}
