@@ -8,7 +8,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
   if (!Number.isSafeInteger(id) || id < 1 || !process.env.DATABASE_URL) return new NextResponse("Not found", { status: 404 });
   try {
     const sql = neon(process.env.DATABASE_URL);
-    const rows = await sql\`SELECT mime_type,data_base64 FROM cms_media_assets WHERE id=\${id} LIMIT 1\`;
+    const rows = await sql`SELECT mime_type,data_base64 FROM cms_media_assets WHERE id=${id} LIMIT 1`;
     if (!rows.length) return new NextResponse("Not found", { status: 404 });
     const mime = String(rows[0].mime_type || "");
     if (!["image/jpeg","image/png","image/webp"].includes(mime)) return new NextResponse("Unsupported media", { status: 415 });
