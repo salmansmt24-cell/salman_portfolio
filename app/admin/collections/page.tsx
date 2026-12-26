@@ -12,8 +12,8 @@ export default async function AdminCollectionsPage() {
   if (!session) redirect("/admin/login");
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
   const sql = neon(process.env.DATABASE_URL);
-  const rows = await sql`SELECT id,module,title,description,subtitle,image_path,link_url,sort_order,is_published,created_at
-    FROM cms_items ORDER BY module ASC,sort_order ASC,id DESC`;
+  await sql`ALTER TABLE cms_items ADD COLUMN IF NOT EXISTS start_date TEXT, ADD COLUMN IF NOT EXISTS end_date TEXT, ADD COLUMN IF NOT EXISTS company_name TEXT, ADD COLUMN IF NOT EXISTS responsibilities JSONB NOT NULL DEFAULT '[]'::jsonb`;
+  const rows = await sql`SELECT id,module,title,description,subtitle,image_path,link_url,sort_order,is_published,created_at,start_date,end_date,company_name,responsibilities FROM cms_items ORDER BY module ASC,sort_order ASC,id DESC`;
   const items = rows as unknown as CollectionItem[];
   const counts = ["services","portfolio","testimonials","faq","skills","experience","education"].map(module => ({module,count:items.filter(item=>item.module===module).length}));
   return <main style={{minHeight:"100vh",background:"#f5f7fb",color:"#1b2940",fontFamily:"Arial,sans-serif"}}>
