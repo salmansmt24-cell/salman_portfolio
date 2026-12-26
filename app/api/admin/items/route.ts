@@ -21,9 +21,9 @@ function cleanText(value: unknown, max: number): string | null {
 }
 function normalizeMonth(value: string): string | null {
  const raw=value.trim(); if(!raw)return "";
- let match=raw.match(/^(\\d{4})-(\\d{1,2})(?:-\\d{1,2})?$/);
+ let match=raw.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/);
  if(match){const month=Number(match[2]);return month>=1&&month<=12?match[1]+"-"+String(month).padStart(2,"0"):null;}
- match=raw.match(/^([A-Za-z]{3,9})[\\s,.-]+(\\d{4})$/);
+ match=raw.match(/^([A-Za-z]{3,9})[\s,.-]+(\d{4})$/);
  if(match){const month=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(match[1].slice(0,3).toUpperCase())+1;return month?match[2]+"-"+String(month).padStart(2,"0"):null;}
  return null;
 }
