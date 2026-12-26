@@ -307,7 +307,13 @@ export async function GET(request: Request) {
    const cards=rows.map(r=>{
     const image=r.image_path&&/^(assets\/images\/|uploads\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<img loading="lazy" style="max-width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:12px" src="/'+esc(r.image_path)+'" alt="'+esc(r.title)+'">':"";
     const link=r.link_url?(()=>{try{const u=new URL(r.link_url);return ["http:","https:"].includes(u.protocol)?'<p><a style="color:#4179ff" target="_blank" rel="noopener noreferrer" href="'+esc(r.link_url)+'">View details ↗</a></p>':"";}catch{return "";}})():"";
-    return '<article style="background:#fff;color:#152743;padding:24px;border:1px solid #dce7f4;border-radius:18px;min-width:0">'+image+'<small>'+esc(r.subtitle)+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(r.description).replace(/\n/g,"<br>")+'</p>'+link+"</article>";
+    const title=esc(r.title),subtitle=esc(r.subtitle),description=esc(r.description).replace(/\n/g,"<br>");
+    if(module==="faq") return '<details class="site-faq"><summary>'+title+'</summary><p>'+description+'</p></details>';
+    if(module==="testimonials") return '<article class="collection-testimonial"><div class="collection-quote">“</div>'+image+'<blockquote>'+description+'</blockquote><strong>'+title+'</strong>'+(subtitle?'<small>'+subtitle+'</small>':"")+'</article>';
+    if(module==="skills") return '<article class="collection-skill"><strong>'+title+'</strong>'+(subtitle?'<span>'+subtitle+'</span>':"")+(r.description?'<p>'+description+'</p>':"")+'</article>';
+    if(module==="services") return '<article class="collection-service">'+image+'<small>'+subtitle+'</small><h3>'+title+'</h3><p>'+description+'</p>'+link+'</article>';
+    if(module==="portfolio") return '<article class="collection-project">'+image+'<small>'+subtitle+'</small><h3>'+title+'</h3><p>'+description+'</p>'+link+'</article>';
+    return '<article style="background:#fff;color:#152743;padding:24px;border:1px solid #dce7f4;border-radius:18px;min-width:0">'+image+'<small>'+subtitle+'</small><h3>'+title+'</h3><p>'+description+'</p>'+link+"</article>";
    }).join("");
    const block='<div class="container" style="margin-top:36px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">'+cards+"</div></div>";
    const pattern=new RegExp('(<section[^>]*id="'+module+'"[^>]*>[\\s\\S]*?)(</section>)','i');
