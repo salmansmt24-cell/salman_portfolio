@@ -8,6 +8,17 @@ export const dynamic = "force-dynamic";
 const SITE = "https://www.jssalman.online";
 const IMAGE = SITE + "/assets/images/salman-profile.png";
 function esc(v: unknown) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]!)); }
+function formatExperienceMonth(value: unknown): string {
+ const raw=String(value??"").trim(); if(!raw)return "";
+ const iso=raw.match(/^(\\d{4})-(\\d{1,2})(?:-\\d{1,2})?$/);
+ const named=raw.match(/^([A-Za-z]{3,9})[\\s,.-]+(\\d{4})$/);
+ let year="",month=0;
+ if(iso){year=iso[1];month=Number(iso[2]);}
+ else if(named){year=named[2];month=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(named[1].slice(0,3).toUpperCase())+1;}
+ else return raw.toUpperCase();
+ if(month<1||month>12)return raw.toUpperCase();
+ return new Intl.DateTimeFormat("en",{month:"short",timeZone:"UTC"}).format(new Date(Date.UTC(Number(year),month-1,1))).toUpperCase()+" "+year;
+}
 function validValue(v: string,t: string,f: string) {
   if(t==="image") return /^(assets\/images\/|uploads\/)[a-zA-Z0-9_./-]+$/.test(v)&&!v.includes("..")?v:f;
   if(t==="url") { if(v.startsWith("mailto:")) return v; try { const u=new URL(v); return ["http:","https:"].includes(u.protocol)?v:f; } catch { return f; } }
@@ -294,7 +305,8 @@ export async function GET(request: Request) {
   if(module==="experience") {
    const experienceItems=rows.map((r,index)=>{
     const image=r.image_path&&/^(assets\/images\/|uploads\/|api\/media\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<div class="exp-logo"><img loading="lazy" src="'+(r.image_path.startsWith("api/media/")?"/"+esc(r.image_path):"/"+esc(r.image_path))+'" alt="'+esc(r.company_name||r.title)+'"></div>':"";
-    const dateLabel=[r.start_date||"",r.end_date||"Present"].filter(Boolean).join(" – ")||r.subtitle||"";
+    const startLabel=formatExperienceMonth(r.start_date),endLabel=r.end_date?formatExperienceMonth(r.end_date):"PRESENT";
+    const dateLabel=startLabel?startLabel+" — "+endLabel:(r.subtitle||"");
     const isFourthCard=index===0;
     const responsibilities=Array.isArray(r.responsibilities)&&r.responsibilities.length
       ?(isFourthCard?'<div class="exp-tags">'+r.responsibilities.map(item=>'<span>'+esc(item)+'</span>').join("")+'</div>':'<ul class="exp-responsibilities">'+r.responsibilities.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>')
