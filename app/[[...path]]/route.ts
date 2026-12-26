@@ -292,12 +292,14 @@ export async function GET(request: Request) {
   const rows=grouped.get(module); if(!rows?.length) continue;
   if(module==="experience") {
    const experienceItems=rows.map((r,index)=>{
-    const image=r.image_path&&/^(assets\/images\/|uploads\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<div class="exp-logo"><img loading="lazy" src="/'+esc(r.image_path)+'" alt="'+esc(r.title)+'"></div>':"";
+    const image=r.image_path&&/^(assets\/images\/|uploads\/|api\/media\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<div class="exp-logo"><img loading="lazy" src="'+(r.image_path.startsWith("api/media/")?"/"+esc(r.image_path):"/"+esc(r.image_path))+'" alt="'+esc(r.company_name||r.title)+'"></div>':"";
+    const dateLabel=[r.start_date||"",r.end_date||"Present"].filter(Boolean).join(" – ")||r.subtitle||"";
+    const responsibilities=Array.isArray(r.responsibilities)&&r.responsibilities.length?'<ul class="exp-responsibilities">'+r.responsibilities.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':"";
     const link=r.link_url?(()=>{try{const u=new URL(r.link_url);return ["http:","https:"].includes(u.protocol)?'<p class="exp-description-link"><a target="_blank" rel="noopener noreferrer" href="'+esc(r.link_url)+'">View details ↗</a></p>':"";}catch{return "";}})():"";
     const side=(index+3)%2===0?"exp-left":"exp-right";
     const tone=["exp-blue","exp-pink","exp-green"][index%3];
     const number=String(index+4).padStart(2,"0");
-    return '<div class="exp-item '+side+'"><div class="exp-card '+tone+'"><div class="exp-details"><div class="exp-date"><i class="bi bi-calendar3"></i>'+esc(r.subtitle||"")+'</div><h3>'+esc(r.title)+'</h3><p>'+esc(r.description).replace(/\n/g,"<br>")+'</p>'+link+'</div>'+image+'</div><div class="exp-number">'+number+'</div></div>';
+    return '<div class="exp-item '+side+'"><div class="exp-card '+tone+'"><div class="exp-details"><div class="exp-date"><i class="bi bi-calendar3"></i>'+esc(dateLabel)+'</div><h3>'+esc(r.title)+'</h3>'+(r.company_name?'<h4 class="exp-company">'+esc(r.company_name)+'</h4>':"")+'<p>'+esc(r.description).replace(/\n/g,"<br>")+'</p>'+responsibilities+link+'</div>'+image+'</div><div class="exp-number">'+number+'</div></div>';
    }).join("");
    const timelinePattern=/(<div class="exp-timeline">[\s\S]*?)(<\/div>\s*<\/div>\s*<\/section>)/i;
    html=html.replace(timelinePattern,(_m,a,b)=>a+experienceItems+b);
