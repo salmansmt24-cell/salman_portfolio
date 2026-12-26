@@ -77,7 +77,34 @@ export default function TemplatesGallery() {
     </section>
   </main>;
 
-  return <main style={shell}>
+  return <main className="pv-redesign" style={shell}><style jsx global>{`
+.pv-redesign main[style]{background:#f3f6fd!important;color:#182944!important;font-family:Inter,"DM Sans",ui-sans-serif,system-ui,sans-serif!important}
+.pv-redesign main[style]>header{height:68px!important;box-sizing:border-box!important;padding:12px max(24px,calc((100% - 1180px)/2))!important;background:#fff!important;border-bottom:1px solid #e6ebf4!important}
+.pv-redesign main[style]>header>div:first-child{font-size:12px!important;letter-spacing:1px!important;font-weight:850!important;color:#172944!important}
+.pv-redesign main[style]>header button{padding:10px 14px!important;background:#f5f8fd!important;border:1px solid #e0e8f5!important;color:#3d5577!important}
+.pv-redesign main[style]>section:not([role="dialog"]){max-width:1180px!important;padding:38px 24px 64px!important}
+.pv-redesign main[style]>section:not([role="dialog"])>p:first-child{font-size:10px!important;font-weight:850!important;letter-spacing:1.5px!important;color:#3974c8!important;margin:0 0 9px!important}
+.pv-redesign main[style]>section:not([role="dialog"])>h1{font-size:30px!important;line-height:1.2!important;letter-spacing:-.9px!important;color:#142746!important;font-weight:800!important;margin:0!important}
+.pv-redesign main[style]>section:not([role="dialog"])>p:nth-of-type(2){font-size:12px!important;color:#7e8da5!important;margin:8px 0 22px!important}
+.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: flex"]{padding:12px!important;border:1px solid #e3eaf4!important;border-radius:13px!important;box-shadow:0 5px 18px #203c6810!important;gap:10px!important}
+.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: flex"] input{height:42px!important;box-sizing:border-box!important;padding:0 13px!important;border-radius:9px!important;font-size:12px!important}
+.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: flex"] select{height:42px!important;min-width:145px!important;padding:0 12px!important;border-radius:9px!important;font-size:11px!important}
+.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: grid"]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.pv-redesign main[style]>section:not([role="dialog"]) article{min-width:0!important;min-height:172px!important;box-sizing:border-box!important;padding:16px!important;border:1px solid #e2e9f3!important;border-radius:12px!important;box-shadow:0 3px 12px #233e6808!important;display:flex!important;flex-direction:column!important}
+.pv-redesign main[style]>section:not([role="dialog"]) article>div:first-child{font-size:9px!important;font-weight:850!important;letter-spacing:.65px!important;color:#6e8bb5!important;text-transform:uppercase!important}
+.pv-redesign main[style]>section:not([role="dialog"]) article h2{font-size:14px!important;line-height:1.4!important;font-weight:750!important;color:#1c304d!important;margin:8px 0 7px!important}
+.pv-redesign main[style]>section:not([role="dialog"]) article p{font-size:10px!important;line-height:1.65!important;color:#7b899e!important;max-height:50px!important}
+.pv-redesign main[style]>section:not([role="dialog"]) article>div:last-child{margin-top:auto!important;padding-top:13px!important}
+.pv-redesign main[style]>section:not([role="dialog"]) article button{padding:9px 12px!important;border-radius:8px!important;font-size:10px!important;background:#2865ca!important}
+.pv-redesign main[style]>div[role="dialog"]{background:#0d1a2f9e!important;backdrop-filter:blur(5px)!important}
+.pv-redesign main[style]>div[role="dialog"]>section{width:min(100%,820px)!important;max-height:88vh!important;padding:0!important;border:1px solid #e3eaf4!important;border-radius:16px!important;box-shadow:0 25px 90px #07152d55!important;overflow:auto!important}
+.pv-redesign main[style]>div[role="dialog"]>section>div:first-child{padding:20px 23px!important;border-bottom:1px solid #e9eef5!important}
+.pv-redesign main[style]>div[role="dialog"]>section h2{font-size:19px!important;line-height:1.35!important;color:#172b49!important}
+.pv-redesign main[style]>div[role="dialog"] pre{margin:0 23px 18px!important;padding:19px!important;border:1px solid #e7edf5!important;border-radius:11px!important;background:#f8fafd!important;color:#3b4d67!important;font:12px/1.8 ui-monospace,monospace!important}
+.pv-redesign main[style]>div[role="dialog"]>section>button{margin:0 23px 20px!important;padding:11px 16px!important;background:#2865ca!important}
+@media(max-width:900px){.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: grid"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:600px){.pv-redesign main[style]>header{height:60px!important;padding:10px 14px!important}.pv-redesign main[style]>section:not([role="dialog"]){padding:27px 14px 44px!important}.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: flex"]{flex-direction:column!important;align-items:stretch!important}.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: flex"] select{width:100%!important}.pv-redesign main[style]>section:not([role="dialog"])>div[style*="display: grid"]{grid-template-columns:1fr!important}.pv-redesign main[style]>div[role="dialog"]{padding:10px!important}.pv-redesign main[style]>div[role="dialog"]>section{max-height:92vh!important}.pv-redesign main[style]>div[role="dialog"] pre{margin:0 14px 14px!important}.pv-redesign main[style]>div[role="dialog"]>section>div:first-child{padding:16px!important}}
+`}</style>
     <header style={{ background: "#fff", borderBottom: "1px solid #e5ebf3", padding: "17px max(22px, calc((100% - 1180px)/2))", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
       <div><b style={{ letterSpacing: .4 }}>JS SALMAN</b><div style={{ color: "#8794a8", fontSize: 11, marginTop: 4 }}>Private template collection</div></div>
       <button onClick={lock} disabled={busy} style={{ ...button, background: "#f0f4fa", color: "#435875" }}>Lock gallery</button>
