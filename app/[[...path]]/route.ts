@@ -10,8 +10,8 @@ const IMAGE = SITE + "/assets/images/salman-profile.png";
 function esc(v: unknown) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]!)); }
 function formatExperienceMonth(value: unknown): string {
  const raw=String(value??"").trim(); if(!raw)return "";
- const iso=raw.match(/^(\\d{4})-(\\d{1,2})(?:-\\d{1,2})?$/);
- const named=raw.match(/^([A-Za-z]{3,9})[\\s,.-]+(\\d{4})$/);
+ const iso=raw.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/);
+ const named=raw.match(/^([A-Za-z]{3,9})[\s,.-]+(\d{4})$/);
  let year="",month=0;
  if(iso){year=iso[1];month=Number(iso[2]);}
  else if(named){year=named[2];month=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(named[1].slice(0,3).toUpperCase())+1;}
@@ -332,7 +332,7 @@ export async function GET(request: Request) {
     return '<article style="background:#fff;color:#152743;padding:24px;border:1px solid #dce7f4;border-radius:18px;min-width:0">'+image+'<small>'+subtitle+'</small><h3>'+title+'</h3><p>'+description+'</p>'+link+"</article>";
    }).join("");
    const block='<div class="container" style="margin-top:36px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">'+cards+"</div></div>";
-   const pattern=new RegExp('(<section[^>]*id="'+module+'"[^>]*>[\\s\\S]*?)(</section>)','i');
+   const pattern=new RegExp('(<section[^>]*id="'+module+'"[^>]*>[\s\\S]*?)(</section>)','i');
    html=html.replace(pattern,(_m,a,b)=>a+block+b);
   }
  }
