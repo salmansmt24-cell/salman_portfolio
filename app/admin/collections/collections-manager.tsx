@@ -8,9 +8,9 @@ export type CollectionItem = {
 type Draft = Omit<CollectionItem,"id"|"created_at">;
 function monthValue(value?:string|null):string {
  const raw=String(value||"").trim();
- const iso=raw.match(/^(\\d{4})-(\\d{1,2})(?:-\\d{1,2})?$/);
+ const iso=raw.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/);
  if(iso)return iso[1]+"-"+iso[2].padStart(2,"0");
- const named=raw.match(/^([A-Za-z]{3,9})[\\s,.-]+(\\d{4})$/);
+ const named=raw.match(/^([A-Za-z]{3,9})[\s,.-]+(\d{4})$/);
  if(named){const n=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(named[1].slice(0,3).toUpperCase())+1;if(n>0)return named[2]+"-"+String(n).padStart(2,"0");}
  return "";
 }
