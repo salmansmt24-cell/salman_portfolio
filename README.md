@@ -39,7 +39,7 @@ The `nodejs_compat_populate_process_env` flag makes Worker variables available t
 
 ## Cloudflare Workers Builds settings
 
-Connect this repository to a new Worker named `jssalman-portfolio` and use:
+Connect this repository to a separate staging Worker named `jssalman-portfolio-staging` and use:
 
 - Root directory: `/`
 - Build command: `npm run cf:build`
