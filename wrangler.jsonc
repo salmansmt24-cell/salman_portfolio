@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "jssalman-portfolio",
+  "name": "jssalman-portfolio-staging",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-26",
   "compatibility_flags": [
@@ -11,6 +11,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "jssalman-portfolio-staging"
+    }
+  ],
   "workers_dev": true,
   "observability": {
     "enabled": true
