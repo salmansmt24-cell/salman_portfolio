@@ -104,8 +104,12 @@ function dateText(value:unknown){const d=new Date(String(value??""));return Numb
 function postCategory(slug:string) {
  if(slug.includes("woocommerce")||slug.includes("ecommerce")) return "Ecommerce";
  if(slug.includes("security")) return "Security";
- if(slug.includes("seo")) return "SEO";
+ if(slug.includes("seo")||slug.includes("local-seo")||slug.includes("analytics")) return "SEO";
  if(slug.includes("speed")) return "Performance";
+ if(slug.includes("maintenance")) return "Maintenance";
+ if(slug.includes("content")) return "Content Strategy";
+ if(slug.includes("website-redesign")||slug.includes("service-page")||slug.includes("accessibility")) return "Web Design";
+ if(slug.includes("contact-form")||slug.includes("wordpress-theme")||slug.includes("elementor")) return "WordPress";
  return "WordPress";
 }
 function renderBlogIndex(posts:any[],query="",category="") {
