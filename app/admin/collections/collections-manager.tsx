@@ -6,6 +6,19 @@ export type CollectionItem = {
   image_path:string; link_url:string; sort_order:number; is_published:boolean; created_at:string|null; start_date?:string|null; end_date?:string|null; company_name?:string|null; responsibilities?:string[];
 };
 type Draft = Omit<CollectionItem,"id"|"created_at">;
+function monthValue(value?:string|null):string {
+ const raw=String(value||"").trim();
+ const iso=raw.match(/^(\\d{4})-(\\d{1,2})(?:-\\d{1,2})?$/);
+ if(iso)return iso[1]+"-"+iso[2].padStart(2,"0");
+ const named=raw.match(/^([A-Za-z]{3,9})[\\s,.-]+(\\d{4})$/);
+ if(named){const n=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(named[1].slice(0,3).toUpperCase())+1;if(n>0)return named[2]+"-"+String(n).padStart(2,"0");}
+ return "";
+}
+function experienceDateLabel(start?:string|null,end?:string|null):string {
+ const fmt=(value:string)=>{const v=monthValue(value);if(!v)return "";const [y,m]=v.split("-");return new Intl.DateTimeFormat("en",{month:"short",timeZone:"UTC"}).format(new Date(Date.UTC(Number(y),Number(m)-1,1))).toUpperCase()+" "+y;};
+ const a=fmt(start||"");return a?a+" — "+(end?fmt(end)||"PRESENT":"PRESENT"):"";
+}
+
 const MODULES = [
   {value:"services",label:"Services"},{value:"portfolio",label:"Portfolio"},
   {value:"testimonials",label:"Testimonials"},{value:"faq",label:"FAQ"},
@@ -36,7 +49,7 @@ export default function CollectionsManager({initialItems}:{initialItems:Collecti
   };
   const labels=fieldLabels[draft.module]||fieldLabels.services;
   function startEdit(item:CollectionItem) {
-    setEditing(item.id);setDraft({module:item.module,title:item.title,description:item.description,subtitle:item.subtitle||"",image_path:item.image_path||"",link_url:item.link_url||"",sort_order:item.sort_order,is_published:item.is_published,start_date:item.start_date||"",end_date:item.end_date||"",company_name:item.company_name||"",responsibilities:Array.isArray(item.responsibilities)?item.responsibilities:[]});setError("");setNotice("");
+    setEditing(item.id);setDraft({module:item.module,title:item.title,description:item.description,subtitle:item.subtitle||"",image_path:item.image_path||"",link_url:item.link_url||"",sort_order:item.sort_order,is_published:item.is_published,start_date:monthValue(item.start_date),end_date:monthValue(item.end_date),company_name:item.company_name||"",responsibilities:Array.isArray(item.responsibilities)?item.responsibilities:[]});setError("");setNotice("");
     document.getElementById("collection-form")?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function reset() {setEditing(null);setDraft(blank(module==="all"?"services":module));setError("");}
@@ -109,7 +122,7 @@ export default function CollectionsManager({initialItems}:{initialItems:Collecti
         <h2>Saved items</h2>
         <div className="c-toolbar"><select aria-label="Filter collection" value={module} onChange={e=>setModule(e.target.value)}><option value="all">All collections</option>{MODULES.map(m=><option key={m.value} value={m.value}>{m.label}</option>)}</select><span className="c-count">{filtered.length} items</span></div>
         <div className="c-list">{filtered.map(item=><article className="c-item" key={item.id}>
-          <div className="c-item-main">{item.image_path&&<img className="c-thumb" src={item.image_path.startsWith("http")?item.image_path:item.image_path.startsWith("/")?item.image_path:"/"+item.image_path} alt={item.title}/>}<h3>{item.title}</h3><p>{item.subtitle?item.subtitle+" · ":""}{item.description.slice(0,150)}{item.description.length>150?"…":""}</p><div className="c-meta"><span className="c-tag">{MODULES.find(m=>m.value===item.module)?.label||item.module}</span><span className={"c-tag "+(item.is_published?"live":"")}>{item.is_published?"Published":"Draft"}</span><span className="c-tag">Order {item.sort_order}</span></div></div>
+          <div className="c-item-main">{item.image_path&&<img className="c-thumb" src={item.image_path.startsWith("http")?item.image_path:item.image_path.startsWith("/")?item.image_path:"/"+item.image_path} alt={item.title}/>}<h3>{item.title}</h3><p>{item.module==="experience"?(experienceDateLabel(item.start_date,item.end_date)||item.subtitle):item.subtitle}{item.module==="experience"?" · ":item.subtitle?" · ":""}{item.description.slice(0,150)}{item.description.length>150?"…":""}</p><div className="c-meta"><span className="c-tag">{MODULES.find(m=>m.value===item.module)?.label||item.module}</span><span className={"c-tag "+(item.is_published?"live":"")}>{item.is_published?"Published":"Draft"}</span><span className="c-tag">Order {item.sort_order}</span></div></div>
           <div className="c-item-actions"><button className="c-btn secondary" type="button" onClick={()=>startEdit(item)} disabled={busy}>Edit</button><button className="c-btn danger" type="button" onClick={()=>remove(item)} disabled={busy}>Delete</button></div>
         </article>)}{filtered.length===0&&<div className="c-empty">No items in this collection yet. Use the form to add the first one.</div>}</div>
       </section>
