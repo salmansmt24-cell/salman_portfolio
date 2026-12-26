@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 
 export type CollectionItem = {
   id:number; module:string; title:string; description:string; subtitle:string;
-  image_path:string; link_url:string; sort_order:number; is_published:boolean; created_at:string|null;
+  image_path:string; link_url:string; sort_order:number; is_published:boolean; created_at:string|null; start_date?:string|null; end_date?:string|null; company_name?:string|null; responsibilities?:string[];
 };
 type Draft = Omit<CollectionItem,"id"|"created_at">;
 const MODULES = [
@@ -11,7 +11,7 @@ const MODULES = [
   {value:"testimonials",label:"Testimonials"},{value:"faq",label:"FAQ"},
   {value:"skills",label:"Skills"},{value:"experience",label:"Experience"},{value:"education",label:"Education"},
 ];
-const blank = (module="services"):Draft=>({module,title:"",description:"",subtitle:"",image_path:"",link_url:"",sort_order:0,is_published:true});
+const blank = (module="services"):Draft=>({module,title:"",description:"",subtitle:"",image_path:"",link_url:"",sort_order:0,is_published:true,start_date:"",end_date:"",company_name:"",responsibilities:[]});
 export default function CollectionsManager({initialItems}:{initialItems:CollectionItem[]}) {
   const [items,setItems]=useState(initialItems);
   const [module,setModule]=useState("all");
@@ -26,7 +26,7 @@ export default function CollectionsManager({initialItems}:{initialItems:Collecti
   const [mediaError,setMediaError]=useState("");
   const filtered=useMemo(()=>items.filter(item=>module==="all"||item.module===module),[items,module]);
   function startEdit(item:CollectionItem) {
-    setEditing(item.id);setDraft({module:item.module,title:item.title,description:item.description,subtitle:item.subtitle||"",image_path:item.image_path||"",link_url:item.link_url||"",sort_order:item.sort_order,is_published:item.is_published});setError("");setNotice("");
+    setEditing(item.id);setDraft({module:item.module,title:item.title,description:item.description,subtitle:item.subtitle||"",image_path:item.image_path||"",link_url:item.link_url||"",sort_order:item.sort_order,is_published:item.is_published,start_date:item.start_date||"",end_date:item.end_date||"",company_name:item.company_name||"",responsibilities:Array.isArray(item.responsibilities)?item.responsibilities:[]});setError("");setNotice("");
     document.getElementById("collection-form")?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function reset() {setEditing(null);setDraft(blank(module==="all"?"services":module));setError("");}
@@ -73,14 +73,22 @@ export default function CollectionsManager({initialItems}:{initialItems:Collecti
       <form id="collection-form" className="c-panel" onSubmit={submit}>
         <h2>{editing?"Edit collection item":"Add collection item"}</h2>
         <div className="c-field"><label htmlFor="c-module">Collection</label><select id="c-module" value={draft.module} onChange={e=>setDraft(d=>({...d,module:e.target.value}))}>{MODULES.map(m=><option value={m.value} key={m.value}>{m.label}</option>)}</select></div>
+        {draft.module==="experience"?<>
+          <div className="c-row"><div className="c-field"><label htmlFor="c-start-date">Start date</label><input id="c-start-date" type="month" value={draft.start_date||""} onChange={e=>setDraft(d=>({...d,start_date:e.target.value}))}/></div><div className="c-field"><label htmlFor="c-end-date">End date</label><input id="c-end-date" type="month" value={draft.end_date||""} onChange={e=>setDraft(d=>({...d,end_date:e.target.value}))}/><small>Leave blank for Present</small></div></div>
+          <div className="c-field"><label htmlFor="c-title">Designation *</label><input id="c-title" maxLength={255} required value={draft.title} onChange={e=>setDraft(d=>({...d,title:e.target.value}))} placeholder="e.g. Sales and Operation Manager"/></div>
+          <div className="c-field"><label htmlFor="c-company">Company name</label><input id="c-company" maxLength={255} value={draft.company_name||""} onChange={e=>setDraft(d=>({...d,company_name:e.target.value}))} placeholder="Company / organization"/></div>
+          <div className="c-field"><label htmlFor="c-description">Work description *</label><textarea id="c-description" required maxLength={20000} value={draft.description} onChange={e=>setDraft(d=>({...d,description:e.target.value}))} placeholder="Describe the role and work…"/></div>
+          <div className="c-field"><label>Key responsibilities</label>{(draft.responsibilities||[]).map((v,i)=><div className="c-row" key={i}><input aria-label={"Responsibility "+(i+1)} value={v} onChange={e=>setDraft(d=>({...d,responsibilities:(d.responsibilities||[]).map((x,j)=>j===i?e.target.value:x)}))}/><button type="button" className="c-btn danger" onClick={()=>setDraft(d=>({...d,responsibilities:(d.responsibilities||[]).filter((_,j)=>j!==i)}))}>Remove</button></div>)}<button type="button" className="c-btn secondary" onClick={()=>setDraft(d=>({...d,responsibilities:[...(d.responsibilities||[]),""]}))}>+ Add responsibility</button></div>
+        </>:<>
         <div className="c-field"><label htmlFor="c-title">Title *</label><input id="c-title" maxLength={255} required value={draft.title} onChange={e=>setDraft(d=>({...d,title:e.target.value}))} placeholder="Item title"/></div>
         <div className="c-field"><label htmlFor="c-subtitle">Subtitle</label><input id="c-subtitle" maxLength={255} value={draft.subtitle} onChange={e=>setDraft(d=>({...d,subtitle:e.target.value}))} placeholder="Short supporting line"/></div>
         <div className="c-field"><label htmlFor="c-description">Description *</label><textarea id="c-description" required maxLength={20000} value={draft.description} onChange={e=>setDraft(d=>({...d,description:e.target.value}))} placeholder="Describe this item…"/></div>
-        <div className="c-field"><label htmlFor="c-image">Project image</label><input id="c-image" maxLength={500} value={draft.image_path} onChange={e=>setDraft(d=>({...d,image_path:e.target.value}))} placeholder="Upload or choose an image"/>
+        <div className="c-field"><label htmlFor="c-image">{draft.module==="experience"?"Company logo":"Project image"}</label><input id="c-image" maxLength={500} value={draft.image_path} onChange={e=>setDraft(d=>({...d,image_path:e.target.value}))} placeholder="Upload or choose an image"/>
           {draft.image_path&&<img className="c-image-preview" src={draft.image_path.startsWith("http")?draft.image_path:draft.image_path.startsWith("/")?draft.image_path:"/"+draft.image_path} alt="Selected project preview"/>}
           <div className="c-image-tools"><label className="c-image-btn">Upload image<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{void uploadImage(e.target.files?.[0]);e.target.value="";}} style={{display:"none"}}/></label><button type="button" className="c-image-btn" onClick={()=>void openMedia()} disabled={busy||mediaLoading}>Choose from Media Library</button></div>
           {mediaOpen&&<div style={{border:"1px solid #e6ebf2",borderRadius:9,padding:10,marginTop:9}}><strong style={{fontSize:12}}>Media Library</strong>{mediaLoading?<p style={{fontSize:11,color:"#8190a5"}}>Loading images…</p>:mediaError?<p className="c-alert">{mediaError}</p>:media.length?<div className="c-media-grid">{media.map(item=><button type="button" className="c-media-choice" key={item.id} onClick={()=>{setDraft(d=>({...d,image_path:"api/media/"+item.id}));setMediaOpen(false);}}><img src={"/api/media/"+item.id} alt={item.filename}/><span>{item.filename}</span></button>)}</div>:<p style={{fontSize:11,color:"#8190a5"}}>No images yet. Upload one above.</p>}</div>}
         </div>
+        </>}
         <div className="c-field"><label htmlFor="c-link">Link URL</label><input id="c-link" maxLength={500} value={draft.link_url} onChange={e=>setDraft(d=>({...d,link_url:e.target.value}))} placeholder="https://example.com"/></div>
         <div className="c-row"><div className="c-field"><label htmlFor="c-order">Sort order</label><input id="c-order" type="number" min="0" max="100000" value={draft.sort_order} onChange={e=>setDraft(d=>({...d,sort_order:Number(e.target.value)}))}/></div></div>
         <label className="c-check"><input type="checkbox" checked={draft.is_published} onChange={e=>setDraft(d=>({...d,is_published:e.target.checked}))}/> Published and visible</label>
