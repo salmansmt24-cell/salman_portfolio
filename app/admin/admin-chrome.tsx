@@ -15,6 +15,7 @@ const groups = [
     ["Messages", "/admin/manage/messages", "◉"],
     ["Analytics", "/admin/analytics", "▥"],
     ["Sales insights", "/admin/reports/insights", "↗"],
+    ["Monthly Sales", "/admin/monthly-sales", "$"],
     ["Intelligence V4", "/admin/reports/intelligence", "✧"],
   ]},
   { title: "Assets & tools", links: [
