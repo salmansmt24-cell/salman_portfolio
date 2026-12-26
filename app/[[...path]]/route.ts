@@ -295,8 +295,11 @@ export async function GET(request: Request) {
    const experienceItems=rows.map((r,index)=>{
     const image=r.image_path&&/^(assets\/images\/|uploads\/|api\/media\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<div class="exp-logo"><img loading="lazy" src="'+(r.image_path.startsWith("api/media/")?"/"+esc(r.image_path):"/"+esc(r.image_path))+'" alt="'+esc(r.company_name||r.title)+'"></div>':"";
     const dateLabel=[r.start_date||"",r.end_date||"Present"].filter(Boolean).join(" – ")||r.subtitle||"";
-    const responsibilities=Array.isArray(r.responsibilities)&&r.responsibilities.length?'<ul class="exp-responsibilities">'+r.responsibilities.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>':"";
-    const link=r.link_url?(()=>{try{const u=new URL(r.link_url);return ["http:","https:"].includes(u.protocol)?'<p class="exp-description-link"><a target="_blank" rel="noopener noreferrer" href="'+esc(r.link_url)+'">View details ↗</a></p>':"";}catch{return "";}})():"";
+    const isFourthCard=index===0;
+    const responsibilities=Array.isArray(r.responsibilities)&&r.responsibilities.length
+      ?(isFourthCard?'<div class="exp-tags">'+r.responsibilities.map(item=>'<span>'+esc(item)+'</span>').join("")+'</div>':'<ul class="exp-responsibilities">'+r.responsibilities.map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul>')
+      :"";
+    const link=!isFourthCard&&r.link_url?(()=>{try{const u=new URL(r.link_url);return ["http:","https:"].includes(u.protocol)?'<p class="exp-description-link"><a target="_blank" rel="noopener noreferrer" href="'+esc(r.link_url)+'">View details ↗</a></p>':"";}catch{return "";}})():"";
     const side=(index+3)%2===0?"exp-left":"exp-right";
     const tone="exp-blue";
     const number=String(index+4).padStart(2,"0");
