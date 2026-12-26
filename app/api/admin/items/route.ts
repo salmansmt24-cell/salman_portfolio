@@ -19,6 +19,14 @@ function cleanText(value: unknown, max: number): string | null {
   const v = value.trim();
   return v.length <= max ? v : null;
 }
+function normalizeMonth(value: string): string | null {
+ const raw=value.trim(); if(!raw)return "";
+ let match=raw.match(/^(\\d{4})-(\\d{1,2})(?:-\\d{1,2})?$/);
+ if(match){const month=Number(match[2]);return month>=1&&month<=12?match[1]+"-"+String(month).padStart(2,"0"):null;}
+ match=raw.match(/^([A-Za-z]{3,9})[\\s,.-]+(\\d{4})$/);
+ if(match){const month=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(match[1].slice(0,3).toUpperCase())+1;return month?match[2]+"-"+String(month).padStart(2,"0"):null;}
+ return null;
+}
 function validUrl(value: string): boolean {
   if (!value) return true;
   try { const u = new URL(value); return ["http:", "https:", "mailto:"].includes(u.protocol); }
@@ -48,9 +56,10 @@ function parseItem(body: ItemInput) {
   const link_url = cleanText(body.link_url ?? "", 500);
   const sort_order = Number(body.sort_order ?? 0);
   const is_published = body.is_published === undefined ? true : body.is_published;
-  const start_date = cleanText(body.start_date ?? "", 40), end_date = cleanText(body.end_date ?? "", 40), company_name = cleanText(body.company_name ?? "", 255);
+  const rawStart = cleanText(body.start_date ?? "", 40), rawEnd = cleanText(body.end_date ?? "", 40), company_name = cleanText(body.company_name ?? "", 255);
+  const start_date = rawStart===null?null:normalizeMonth(rawStart), end_date = rawEnd===null?null:normalizeMonth(rawEnd);
   const responsibilities = Array.isArray(body.responsibilities) ? body.responsibilities.map(v=>typeof v==="string"?v.trim():"").filter(Boolean).slice(0,40) : [];
-  if(start_date===null||end_date===null||company_name===null||responsibilities.some(v=>v.length>1000)) return {error:"Experience fields are invalid or too long."} as const;
+  if(start_date===null||end_date===null||company_name===null||responsibilities.some(v=>v.length>1000)) return {error:"Dates must use a valid month and year (for example OCT 2019). Experience fields are invalid or too long."} as const;
   if (!validModule(module)) return { error: "Choose a valid collection." } as const;
   if (!title) return { error: "Title is required and must be under 255 characters." } as const;
   if (description === null || description.length > 20000) return { error: "Description is required and must be under 20,000 characters." } as const;
