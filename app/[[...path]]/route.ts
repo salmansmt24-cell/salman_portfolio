@@ -292,20 +292,20 @@ export async function GET(request: Request) {
   const rows=grouped.get(module); if(!rows?.length) continue;
   if(module==="experience") {
    const experienceItems=rows.map((r,index)=>{
-    const image=r.image_path&&/^(assets\\/images\\/|uploads\\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<div class="exp-logo"><img loading="lazy" src="/'+esc(r.image_path)+'" alt="'+esc(r.title)+'"></div>':"";
+    const image=r.image_path&&/^(assets\/images\/|uploads\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<div class="exp-logo"><img loading="lazy" src="/'+esc(r.image_path)+'" alt="'+esc(r.title)+'"></div>':"";
     const link=r.link_url?(()=>{try{const u=new URL(r.link_url);return ["http:","https:"].includes(u.protocol)?'<p class="exp-description-link"><a target="_blank" rel="noopener noreferrer" href="'+esc(r.link_url)+'">View details ↗</a></p>':"";}catch{return "";}})():"";
     const side=(index+3)%2===0?"exp-left":"exp-right";
     const tone=["exp-blue","exp-pink","exp-green"][index%3];
     const number=String(index+4).padStart(2,"0");
-    return '<div class="exp-item '+side+'"><div class="exp-card '+tone+'"><div class="exp-details"><div class="exp-date"><i class="bi bi-calendar3"></i>'+esc(r.subtitle||"")+'</div><h3>'+esc(r.title)+'</h3><p>'+esc(r.description).replace(/\\n/g,"<br>")+'</p>'+link+'</div>'+image+'</div><div class="exp-number">'+number+'</div></div>';
+    return '<div class="exp-item '+side+'"><div class="exp-card '+tone+'"><div class="exp-details"><div class="exp-date"><i class="bi bi-calendar3"></i>'+esc(r.subtitle||"")+'</div><h3>'+esc(r.title)+'</h3><p>'+esc(r.description).replace(/\n/g,"<br>")+'</p>'+link+'</div>'+image+'</div><div class="exp-number">'+number+'</div></div>';
    }).join("");
-   const timelinePattern=/(<div class="exp-timeline">[\\s\\S]*?)(<\\/div>\\s*<\\/div>\\s*<\\/section>)/i;
+   const timelinePattern=/(<div class="exp-timeline">[\s\S]*?)(<\/div>\s*<\/div>\s*<\/section>)/i;
    html=html.replace(timelinePattern,(_m,a,b)=>a+experienceItems+b);
   } else {
    const cards=rows.map(r=>{
-    const image=r.image_path&&/^(assets\\/images\\/|uploads\\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<img loading="lazy" style="max-width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:12px" src="/'+esc(r.image_path)+'" alt="'+esc(r.title)+'">':"";
+    const image=r.image_path&&/^(assets\/images\/|uploads\/)[a-zA-Z0-9_./-]+$/.test(r.image_path)&&!r.image_path.includes("..")?'<img loading="lazy" style="max-width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:12px" src="/'+esc(r.image_path)+'" alt="'+esc(r.title)+'">':"";
     const link=r.link_url?(()=>{try{const u=new URL(r.link_url);return ["http:","https:"].includes(u.protocol)?'<p><a style="color:#4179ff" target="_blank" rel="noopener noreferrer" href="'+esc(r.link_url)+'">View details ↗</a></p>':"";}catch{return "";}})():"";
-    return '<article style="background:#fff;color:#152743;padding:24px;border:1px solid #dce7f4;border-radius:18px;min-width:0">'+image+'<small>'+esc(r.subtitle)+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(r.description).replace(/\\n/g,"<br>")+'</p>'+link+"</article>";
+    return '<article style="background:#fff;color:#152743;padding:24px;border:1px solid #dce7f4;border-radius:18px;min-width:0">'+image+'<small>'+esc(r.subtitle)+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(r.description).replace(/\n/g,"<br>")+'</p>'+link+"</article>";
    }).join("");
    const block='<div class="container" style="margin-top:36px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">'+cards+"</div></div>";
    const pattern=new RegExp('(<section[^>]*id="'+module+'"[^>]*>[\\s\\S]*?)(</section>)','i');
