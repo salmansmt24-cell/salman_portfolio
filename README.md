@@ -1,37 +1,65 @@
-# JS Salman Portfolio — Vercel migration starter
+# JS Salman Portfolio — Cloudflare Workers migration
 
-This is **Phase 1** of the migration. It preserves the supplied HTML template, CSS, images, uploads and CMS defaults, and adds a Next.js catch-all route that reads `cms_content` and `cms_items` from Neon. The supplied PHP admin backend has **not yet** been converted; do not switch the live domain to this project yet.
+This branch prepares the existing Next.js 15 portfolio for Cloudflare Workers using the OpenNext Cloudflare adapter. It keeps the current Neon PostgreSQL database and existing application routes; it does not migrate or modify database records.
 
-## 1. Run locally
+## Runtime and build
+
+- Next.js App Router and existing route handlers run through OpenNext on Cloudflare Workers.
+- The existing Neon database remains the source of truth.
+- Media currently stored in the Neon `cms_media_assets` table remains there; no storage migration is performed.
+- Public HTML template and CMS defaults are embedded into a generated TypeScript module at build time. This avoids runtime filesystem reads in the Workers runtime.
+- The Worker is initially available on its `workers.dev` hostname. The production domain is deliberately not configured here.
+
+## Local development
+
+Use Node.js 22 or a compatible current LTS version.
 
 ```bash
 npm install
-cp .env.example .env.local
-# Add your Neon DATABASE_URL to .env.local
+cp .dev.vars.example .dev.vars
+# Replace the placeholders with staging/test values only.
 npm run dev
 ```
 
-Open http://localhost:3000 and http://localhost:3000/api/health.
+For a production-like Workers runtime preview:
 
-## 2. Neon schema
+```bash
+npm run preview
+```
 
-In Neon SQL Editor, run `migration/001_schema.sql`. It creates the 20 PostgreSQL tables from the supplied MariaDB schema. This is schema-only; it does not import the SQL dump's records.
+## Required Worker secrets
 
-## 3. Important source audit findings
+Configure these as Cloudflare Worker secrets, not committed variables:
 
-- The source's `intelligence_v4.php` and related PHP code refer to `cms_fv_commissions` and `cms_fv_expenses`, while the provided database has `cms_fv_mp_commission` and `cms_fv_mp_expenses`. These are source/schema mismatches and need a deliberate compatibility fix during the admin conversion.
-- The SQL export contains 20 tables. The starter schema retains their names and columns; review generated DDL before production.
-- Do not commit credentials, `.env.local`, PHP config files, service-account JSON, or private tokens. Rotate any credential exposed in the old hosting files.
+- `DATABASE_URL` — use a separate Neon branch/database for staging tests; production credentials only after approval.
+- `ADMIN_SESSION_SECRET` — random secret with at least 32 characters.
+- `AI_GATEWAY_API_KEY` — required for the portfolio assistant's AI Gateway path.
 
-## 4. Deployment
+The `nodejs_compat_populate_process_env` flag makes Worker variables available to the existing `process.env`-based application code.
 
-Push this folder to your existing GitHub repository, import that repository in Vercel, and add `DATABASE_URL` in Vercel Project → Settings → Environment Variables. Deploy only to a preview URL until admin/API conversion, data import, file storage migration, and regression testing are complete.
+## Cloudflare Workers Builds settings
 
-## 5. Remaining phases
+Connect this repository to a new Worker named `jssalman-portfolio` and use:
 
-1. Convert PHP authentication/session handling to secure Next.js authentication.
-2. Rebuild the content editor, collections CRUD, messages, Fiverr orders/profiles, templates, analytics, insights, monthly tools and sync modules.
-3. Import all SQL records and verify counts and key totals.
-4. Move uploads to Vercel Blob and update stored paths.
-5. Rebuild Google Sheets integration with server-only credentials and signed webhooks.
-6. Test all write paths, exports, permissions and production deployment.
+- Root directory: `/`
+- Build command: `npm run cf:build`
+- Deploy command: `npx wrangler deploy`
+
+Set build-time variables/secrets in Workers Builds only where required. Do not expose secret values in logs.
+
+## Safe migration checklist
+
+1. Deploy this branch to a non-production Worker using staging Neon credentials.
+2. Verify homepage, service pages, blog index and every blog detail page.
+3. Verify admin login/logout, sessions, content editor, collections, media upload/read/delete, Fiverr orders, monthly sales, reports, Google Sheets sync and templates vault.
+4. Verify the portfolio assistant and API health endpoint.
+5. Compare database row counts and key totals without running schema migrations or destructive writes.
+6. Only after all checks pass, configure the custom domain and switch traffic.
+7. Keep Vercel and its last READY deployment available for rollback until Cloudflare is stable.
+
+## Important
+
+- Do not point `jssalman.online` or `www.jssalman.online` at this Worker until the staging checklist passes.
+- Do not run migrations, seed commands, or schema changes as part of this hosting migration.
+- Do not delete or disable the Vercel project during the rollback window.
+- Never commit `.dev.vars`, `.env.local`, tokens, or service-account files.
