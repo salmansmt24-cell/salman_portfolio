@@ -301,7 +301,7 @@ export async function GET(request: Request) {
       :"";
     const link=!isFourthCard&&r.link_url?(()=>{try{const u=new URL(r.link_url);return ["http:","https:"].includes(u.protocol)?'<p class="exp-description-link"><a target="_blank" rel="noopener noreferrer" href="'+esc(r.link_url)+'">View details ↗</a></p>':"";}catch{return "";}})():"";
     const side=(index+3)%2===0?"exp-left":"exp-right";
-    const tone="exp-blue";
+    const tone=index%2===0?"exp-pink":"exp-blue";
     const number=String(index+4).padStart(2,"0");
     return '<div class="exp-item '+side+'"><div class="exp-card '+tone+'"><div class="exp-details"><div class="exp-date"><i class="bi bi-calendar3"></i>'+esc(dateLabel)+'</div><h3>'+esc(r.title)+'</h3>'+(r.company_name?'<h4 class="exp-company">'+esc(r.company_name)+'</h4>':"")+'<p>'+esc(r.description).replace(/\n/g,"<br>")+'</p>'+responsibilities+link+'</div>'+image+'</div><div class="exp-number">'+number+'</div></div>';
    }).join("");
@@ -325,6 +325,5 @@ export async function GET(request: Request) {
   }
  }
 
- html=html.replace("</head>","<style id=\"experience-timeline-consistency\">\n.experience-section .exp-card,.experience-section .exp-blue,.experience-section .exp-pink,.experience-section .exp-green{border:1px solid #b5dfff;background:rgba(255,255,255,.96);color:#101c3f}\n.experience-section .exp-date,.experience-section .exp-pink .exp-date,.experience-section .exp-green .exp-date{background:#e9f4ff;color:#0787f2}\n.experience-section .exp-details h4,.experience-section .exp-pink h4,.experience-section .exp-green h4{color:#078bf2}\n.experience-section .exp-tags span,.experience-section .exp-pink .exp-tags span,.experience-section .exp-green .exp-tags span{background:#eaf4ff;color:#1685e9}\n.experience-section .exp-logo,.experience-section .exp-pink .exp-logo,.experience-section .exp-green .exp-logo{background:#f4faff;border:1px solid #e3eefb}\n.experience-section .exp-number,.experience-section .exp-right .exp-number,.experience-section .exp-item:nth-child(3) .exp-number{border-color:#e4f4ff;background:linear-gradient(135deg,#12c4ff,#1971f6);box-shadow:0 8px 25px #168aff35}\n.experience-section .exp-card{box-sizing:border-box}\n.experience-section .exp-responsibilities{color:#6a7c9f;font-size:14px;line-height:1.8;padding-left:19px;margin:0 0 14px}\n.experience-section .exp-responsibilities li{margin:3px 0}\n@media(max-width:767px){.experience-section .exp-card{width:calc(100% - 60px);min-height:0;padding:25px 20px;border-radius:20px}.experience-section .exp-details h3{font-size:18px}.experience-section .exp-details p,.experience-section .exp-responsibilities{font-size:13px}}\n</style>"+"</head>");
  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff","content-security-policy":"frame-ancestors 'self'","cache-control":"no-store"}});
 }
