@@ -242,13 +242,13 @@ export async function GET(request: Request) {
  const defaults=JSON.parse(defaultsRaw) as Array<{key:string;value:string;type?:string}>;
  const byKey=new Map(defaults.map(x=>[x.key,x]));
  let values:Record<string,string>={};
- let collections:Array<{module:string;title:string;description:string;subtitle:string;image_path:string;link_url:string}>=[];
+ let collections:Array<{module:string;title:string;description:string;subtitle:string;image_path:string;link_url:string;start_date?:string;end_date?:string;company_name?:string;responsibilities?:string[]}>=[];
  if(process.env.DATABASE_URL) {
   const sql=neon(process.env.DATABASE_URL);
   try {
    const rows=await sql`SELECT content_key, content_value FROM cms_content`;
    values=Object.fromEntries(rows.map((r:any)=>[r.content_key,r.content_value]));
-   collections=await sql`SELECT module,title,description,subtitle,image_path,link_url FROM cms_items WHERE is_published = TRUE ORDER BY sort_order,id` as any;
+   collections=await sql`SELECT module,title,description,subtitle,image_path,link_url,start_date,end_date,company_name,responsibilities FROM cms_items WHERE is_published = TRUE ORDER BY sort_order,id` as any;
   } catch(error) { console.error("Portfolio database read failed",error); }
  }
  let html=template.replace(/\{\{CMS:([a-zA-Z0-9_-]+)\}\}/g,(_m,key:string)=>{
