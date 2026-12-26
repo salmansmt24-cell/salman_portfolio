@@ -2437,8 +2437,8 @@ footer {
 }
 
 .exp-item:nth-child(3) .exp-number {
-    border-color: #dcfff0;
-    background: linear-gradient(135deg, #22e49a, #00aa65);
+    border-color: #e4f4ff;
+    background: linear-gradient(135deg, #12c4ff, #1971f6);
 }
 
 /* Current Badge */
