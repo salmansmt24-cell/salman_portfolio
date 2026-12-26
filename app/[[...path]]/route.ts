@@ -101,7 +101,9 @@ async function getPublishedPosts() {
  }catch(error){console.error("Published blog lookup failed",error);return seedPostsAsRows();}
 }
 function dateText(value:unknown){const d=new Date(String(value??""));return Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});}
-function postCategory(slug:string) {
+function postCategory(slug:string,storedCategory?:string) {
+ const saved=String(storedCategory||"").trim();
+ if(saved&&saved!=="General") return saved;
  if(slug.includes("woocommerce")||slug.includes("ecommerce")) return "Ecommerce";
  if(slug.includes("security")) return "Security";
  if(slug.includes("seo")||slug.includes("local-seo")||slug.includes("analytics")) return "SEO";
@@ -114,10 +116,10 @@ function postCategory(slug:string) {
 }
 function renderBlogIndex(posts:any[],query="",category="") {
  const q=query.trim().toLowerCase();
- const filtered=posts.filter(p=>(!q||[p.title,p.excerpt,p.content_markdown].join(" ").toLowerCase().includes(q))&&(!category||postCategory(p.slug)===category));
- const categories=["WordPress","SEO","Performance","Security","Ecommerce"];
+ const filtered=posts.filter(p=>(!q||[p.title,p.excerpt,p.content_markdown].join(" ").toLowerCase().includes(q))&&(!category||postCategory(p.slug,p.category)===category));
+ const categories=Array.from(new Set(["WordPress","SEO","Performance","Security","Ecommerce",...posts.map(p=>postCategory(p.slug,p.category))]));
  const options='<option value="">All topics</option>'+categories.map(c=>'<option value="'+c+'"'+(category===c?' selected':'')+'>'+c+'</option>').join("");
- const cards=filtered.map(p=>'<article class="site-post-card"><a href="/blog/'+esc(p.slug)+'"><img loading="lazy" src="'+esc(p.featured_image||IMAGE)+'" alt="'+esc(p.image_alt||p.title)+'"></a><div class="site-post-card-body"><div class="site-post-meta"><span>'+esc(postCategory(p.slug))+'</span><span>'+esc(dateText(p.published_at))+'</span><span>By '+esc(p.author_name||"Md. Salman Dewan")+'</span></div><h2><a href="/blog/'+esc(p.slug)+'">'+esc(p.title)+'</a></h2><p>'+esc(p.excerpt)+'</p><a href="/blog/'+esc(p.slug)+'">Read article →</a></div></article>').join("");
+ const cards=filtered.map(p=>'<article class="site-post-card"><a href="/blog/'+esc(p.slug)+'"><img loading="lazy" src="'+esc(p.featured_image||IMAGE)+'" alt="'+esc(p.image_alt||p.title)+'"></a><div class="site-post-card-body"><div class="site-post-meta"><span>'+esc(postCategory(p.slug,p.category))+'</span><span>'+esc(dateText(p.published_at))+'</span><span>By '+esc(p.author_name||"Md. Salman Dewan")+'</span></div><h2><a href="/blog/'+esc(p.slug)+'">'+esc(p.title)+'</a></h2><p>'+esc(p.excerpt)+'</p><a href="/blog/'+esc(p.slug)+'">Read article →</a></div></article>').join("");
  return '<main class="site-content"><div class="container"><div class="site-eyebrow">Insights · Tutorials · Website Guides</div><h1>Blog &amp; <span>Website Guides</span></h1><p class="site-lead">Practical articles about WordPress, website design, ecommerce, SEO and online business workflows.</p><form class="site-blog-filter" method="get" action="/blog" role="search"><label>Search articles<input name="q" type="search" value="'+esc(query)+'" placeholder="Search WordPress, SEO, speed…"></label><label>Topic<select name="category">'+options+'</select></label><button type="submit">Find guides</button><a href="/blog">Reset</a></form><p class="site-result-count">'+filtered.length+' '+(filtered.length===1?'article':'articles')+' found</p><div class="site-grid" style="margin-top:18px">'+(cards||'<div class="site-panel"><h2>No matching articles</h2><p>Try another search term or choose a different topic.</p><a href="/blog">View all guides →</a></div>')+'</div></div></main>';
 }
 function renderBlogPost(p:any,allPosts:any[]) {
