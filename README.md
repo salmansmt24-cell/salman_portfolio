@@ -39,11 +39,13 @@ The `nodejs_compat_populate_process_env` flag makes Worker variables available t
 
 ## Cloudflare Workers Builds settings
 
-Connect this repository to a separate staging Worker named `jssalman-portfolio-staging` and use:
+Connect this repository to the Worker named `salman-portfolio` (the name must match `wrangler.jsonc`) and set the Git-connected deployment branch to `migration/cloudflare-workers-opennext` — not `main`. Use:
 
 - Root directory: `/`
 - Build command: `npm run cf:build`
-- Deploy command: `npx wrangler deploy`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+
+The `WORKER_SELF_REFERENCE` service binding in `wrangler.jsonc` must target `salman-portfolio`. Remove or correct any stale dashboard binding that still targets `salman-portfolio-vercel`. Keep the Worker on its `workers.dev` hostname during validation; do not attach the production custom domain yet.
 
 Set build-time variables/secrets in Workers Builds only where required. Do not expose secret values in logs.
 
