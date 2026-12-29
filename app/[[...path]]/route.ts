@@ -60,7 +60,7 @@ async function siteShell(content:string,meta:{title:string;description:string;ca
  const filled=template.replace(/\{\{CMS:([a-zA-Z0-9_-]+)\}\}/g,(_m,key:string)=>{const entry=byKey.get(key);return entry?esc(validValue(String(values[key]??entry.value??""),entry.type??"text",String(entry.value??""))):"";});
  const imagePath=meta.image||IMAGE;
  const socialImage=imagePath.startsWith("http://")||imagePath.startsWith("https://")?imagePath:SITE+(imagePath.startsWith("/")?imagePath:"/"+imagePath);
- const socialImageType=/\\.svg(?:[?#]|$)/i.test(socialImage)?"image/svg+xml":/\\.webp(?:[?#]|$)/i.test(socialImage)?"image/webp":/\\.jpe?g(?:[?#]|$)/i.test(socialImage)?"image/jpeg":"image/png";
+ const socialImageType=/\.svg(?:[?#]|$)/i.test(socialImage)?"image/svg+xml":/\.webp(?:[?#]|$)/i.test(socialImage)?"image/webp":/\.jpe?g(?:[?#]|$)/i.test(socialImage)?"image/jpeg":"image/png";
  let head=filled.match(/<head>([\s\S]*?)<\/head>/i)?.[1]??"";
  head=head.replace(/<title>[\s\S]*?<\/title>/i,"<title>"+esc(meta.title)+"</title>");
  head=head.replace(/<meta name="description"[^>]*>/i,'<meta name="description" content="'+esc(meta.description)+'"/>');
