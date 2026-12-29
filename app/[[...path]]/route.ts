@@ -193,8 +193,14 @@ function renderCaseStudies(){
 export async function GET(request: Request) {
  const requestUrl=new URL(request.url);
  const pathname=requestUrl.pathname.replace(/\/+$/,"")||"/";
- // Permanently consolidate legacy file-style URLs onto the matching homepage sections.
+ // Permanently consolidate legacy file-style URLs and obsolete query variants.
  if (pathname === "/index.html") return Response.redirect(SITE + "/", 301);
+ // The old WordPress-style post query has no standalone page on this portfolio.
+ if (pathname === "/" && requestUrl.searchParams.get("p") === "1") return Response.redirect(SITE + "/", 301);
+ // No RSS endpoint is published; retire the old WordPress feed URL explicitly.
+ if (pathname === "/" && requestUrl.searchParams.get("feed") === "rss2") return new Response("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
+ // cPanel's default hosting placeholder is not part of this website.
+ if (pathname === "/cgi-sys/defaultwebpage.cgi") return new Response("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
  // Preserve the legacy private-template URL while serving the current Next.js route.
  if (pathname === "/templates.php") return Response.redirect(SITE + "/templates", 301);
  const legacyAnchors: Record<string,string> = {
