@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   },
   description:
     "Md. Salman Dewan is a WordPress developer and web designer in Dhaka, Bangladesh, helping businesses build, improve and manage responsive websites.",
-  alternates: { canonical: "/" },
   robots: {
     index: true,
     follow: true,
