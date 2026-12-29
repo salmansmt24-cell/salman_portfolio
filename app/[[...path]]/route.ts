@@ -86,7 +86,7 @@ async function siteShell(content:string,meta:{title:string;description:string;ca
 function seedPostsAsRows() {
  return allBlogSeedPosts.map(article=>({
   id:article.slug,title:article.title,slug:article.slug,excerpt:article.excerpt,
-  content_markdown:article.sections.map(section=>"## "+section[0]+"\\n\\n"+section.slice(1).join("\\n\\n")).join("\\n\\n"),
+  content_markdown:article.sections.map(section=>"## "+section[0]+"\n\n"+section.slice(1).join("\n\n")).join("\n\n"),
   featured_image:article.image,image_alt:article.imageAlt,author_name:"Md. Salman Dewan",
   status:"published",published_at:null,updated_at:null
  }));
