@@ -103,12 +103,21 @@ async function getPublishedPosts() {
   await sql`ALTER TABLE cms_blog_posts ADD COLUMN IF NOT EXISTS meta_description VARCHAR(320) NOT NULL DEFAULT ''`;
   const marker=await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded_v2' LIMIT 1` as any[];
   if(!marker.length){
-   for(const article of allBlogSeedPosts{
+   for(const article of allBlogSeedPosts){
     const content=article.sections.map((section:any)=>"## "+section[0]+"\n\n"+section.slice(1).join("\n\n")).join("\n\n");
     await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
      VALUES(${article.title},${article.slug},${article.excerpt},${content},${article.image},${article.imageAlt},${"Md. Salman Dewan"},${"published"},NOW()) ON CONFLICT(slug) DO UPDATE SET featured_image=EXCLUDED.featured_image,image_alt=EXCLUDED.image_alt`;
    }
    await sql`INSERT INTO cms_blog_meta(meta_key,meta_value) VALUES('starter_posts_seeded_v2','yes') ON CONFLICT(meta_key) DO NOTHING`;
+  }
+  const growthMarker=await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='seo_growth_posts_seeded_v1' LIMIT 1` as any[];
+  if(!growthMarker.length){
+   for(const article of seoGrowthPosts){
+    const content=article.sections.map((section:any)=>"## "+section[0]+"\\n\\n"+section.slice(1).join("\\n\\n")).join("\\n\\n");
+    await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
+     VALUES(${article.title},${article.slug},${article.excerpt},${content},${article.image},${article.imageAlt},${"Md. Salman Dewan"},${"published"},NOW()) ON CONFLICT(slug) DO NOTHING`;
+   }
+   await sql`INSERT INTO cms_blog_meta(meta_key,meta_value) VALUES('seo_growth_posts_seeded_v1','yes') ON CONFLICT(meta_key) DO NOTHING`;
   }
   return await sql`SELECT id,title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,category,tags,meta_title,meta_description,status,published_at,updated_at FROM cms_blog_posts WHERE status='published' AND published_at<=NOW() ORDER BY published_at DESC,id DESC` as any[];
  }catch(error){console.error("Published blog lookup failed",error);return seedPostsAsRows();}
