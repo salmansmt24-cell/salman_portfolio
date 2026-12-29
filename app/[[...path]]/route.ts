@@ -195,6 +195,8 @@ export async function GET(request: Request) {
  const pathname=requestUrl.pathname.replace(/\/+$/,"")||"/";
  // Permanently consolidate legacy file-style URLs onto the matching homepage sections.
  if (pathname === "/index.html") return Response.redirect(SITE + "/", 301);
+ // Preserve the legacy private-template URL while serving the current Next.js route.
+ if (pathname === "/templates.php") return Response.redirect(SITE + "/templates", 301);
  const legacyAnchors: Record<string,string> = {
   "/about.html": "about",
   "/contact.html": "contact",
