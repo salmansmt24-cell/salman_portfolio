@@ -113,7 +113,7 @@ async function getPublishedPosts() {
   const growthMarker=await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='seo_growth_posts_seeded_v1' LIMIT 1` as any[];
   if(!growthMarker.length){
    for(const article of seoGrowthPosts){
-    const content=article.sections.map((section:any)=>"## "+section[0]+"\\n\\n"+section.slice(1).join("\\n\\n")).join("\\n\\n");
+    const content=article.sections.map((section:any)=>"## "+section[0]+"\n\n"+section.slice(1).join("\n\n")).join("\n\n");
     await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
      VALUES(${article.title},${article.slug},${article.excerpt},${content},${article.image},${article.imageAlt},${"Md. Salman Dewan"},${"published"},NOW()) ON CONFLICT(slug) DO NOTHING`;
    }
