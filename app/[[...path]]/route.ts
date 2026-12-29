@@ -58,19 +58,27 @@ async function siteShell(content:string,meta:{title:string;description:string;ca
  let values:Record<string,string>={};
  if(process.env.DATABASE_URL){try{const sql=neon(process.env.DATABASE_URL);const rows=await sql`SELECT content_key,content_value FROM cms_content`;values=Object.fromEntries(rows.map((r:any)=>[String(r.content_key),String(r.content_value)]));}catch(error){console.error("Site shell CMS lookup failed",error);}}
  const filled=template.replace(/\{\{CMS:([a-zA-Z0-9_-]+)\}\}/g,(_m,key:string)=>{const entry=byKey.get(key);return entry?esc(validValue(String(values[key]??entry.value??""),entry.type??"text",String(entry.value??""))):"";});
+ const imagePath=meta.image||IMAGE;
+ const socialImage=imagePath.startsWith("http://")||imagePath.startsWith("https://")?imagePath:SITE+(imagePath.startsWith("/")?imagePath:"/"+imagePath);
+ const socialImageType=/\\.svg(?:[?#]|$)/i.test(socialImage)?"image/svg+xml":/\\.webp(?:[?#]|$)/i.test(socialImage)?"image/webp":/\\.jpe?g(?:[?#]|$)/i.test(socialImage)?"image/jpeg":"image/png";
  let head=filled.match(/<head>([\s\S]*?)<\/head>/i)?.[1]??"";
  head=head.replace(/<title>[\s\S]*?<\/title>/i,"<title>"+esc(meta.title)+"</title>");
  head=head.replace(/<meta name="description"[^>]*>/i,'<meta name="description" content="'+esc(meta.description)+'"/>');
  head=head.replace(/<link rel="canonical"[^>]*>/i,'<link rel="canonical" href="'+esc(meta.canonical)+'"/>');
+ head=head.replace(/<link rel="alternate" hreflang="en"[^>]*>/i,'<link rel="alternate" hreflang="en" href="'+esc(meta.canonical)+'"/>');
+ head=head.replace(/<link rel="alternate" hreflang="x-default"[^>]*>/i,'<link rel="alternate" hreflang="x-default" href="'+esc(meta.canonical)+'"/>');
  head=head.replace(/<meta property="og:type"[^>]*>/i,'<meta property="og:type" content="'+(meta.type==="article"?"article":"website")+'"/>');
  head=head.replace(/<meta property="og:title"[^>]*>/i,'<meta property="og:title" content="'+esc(meta.title)+'"/>');
  head=head.replace(/<meta property="og:description"[^>]*>/i,'<meta property="og:description" content="'+esc(meta.description)+'"/>');
  head=head.replace(/<meta property="og:url"[^>]*>/i,'<meta property="og:url" content="'+esc(meta.canonical)+'"/>');
- head=head.replace(/<meta property="og:image"[^>]*>/i,'<meta property="og:image" content="'+esc(meta.image||IMAGE)+'"/>');
+ head=head.replace(/<meta property="og:image"[^>]*>/i,'<meta property="og:image" content="'+esc(socialImage)+'"/>');
+ head=head.replace(/<meta property="og:image:type"[^>]*>/i,'<meta property="og:image:type" content="'+socialImageType+'"/>');
+ head=head.replace(/<meta property="og:image:alt"[^>]*>/i,'<meta property="og:image:alt" content="'+esc(meta.title)+'"/>');
+ head=head.replace(/<link rel="preload" as="image"[^>]*>/i,'<link rel="preload" as="image" href="'+esc(socialImage)+'" fetchpriority="high"/>');
  head=head.replace(/<meta name="twitter:card"[^>]*>/i,'<meta name="twitter:card" content="summary_large_image"/>');
  head=head.replace(/<meta name="twitter:title"[^>]*>/i,'<meta name="twitter:title" content="'+esc(meta.title)+'"/>');
  head=head.replace(/<meta name="twitter:description"[^>]*>/i,'<meta name="twitter:description" content="'+esc(meta.description)+'"/>');
- head=head.replace(/<meta name="twitter:image"[^>]*>/i,'<meta name="twitter:image" content="'+esc(meta.image||IMAGE)+'"/>');
+ head=head.replace(/<meta name="twitter:image"[^>]*>/i,'<meta name="twitter:image" content="'+esc(socialImage)+'"/>');
  head=head.replace(/<meta name="robots"[^>]*>/i,'<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>');
  head=head.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/gi,"").replace('href="assets/css/style.css"','href="/assets/css/style.css"');
  if(meta.schema){const json=JSON.stringify(meta.schema).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");head+='<script type="application/ld+json">'+json+'</script>';}
