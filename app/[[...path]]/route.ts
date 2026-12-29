@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { neon } from "@neondatabase/serverless";
 import { blogSeedPosts } from "@/lib/blog-seed";
+import { seoGrowthPosts } from "@/lib/seo-growth-posts";
+const allBlogSeedPosts = [...blogSeedPosts, ...seoGrowthPosts];
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,19 +58,27 @@ async function siteShell(content:string,meta:{title:string;description:string;ca
  let values:Record<string,string>={};
  if(process.env.DATABASE_URL){try{const sql=neon(process.env.DATABASE_URL);const rows=await sql`SELECT content_key,content_value FROM cms_content`;values=Object.fromEntries(rows.map((r:any)=>[String(r.content_key),String(r.content_value)]));}catch(error){console.error("Site shell CMS lookup failed",error);}}
  const filled=template.replace(/\{\{CMS:([a-zA-Z0-9_-]+)\}\}/g,(_m,key:string)=>{const entry=byKey.get(key);return entry?esc(validValue(String(values[key]??entry.value??""),entry.type??"text",String(entry.value??""))):"";});
+ const imagePath=meta.image||IMAGE;
+ const socialImage=imagePath.startsWith("http://")||imagePath.startsWith("https://")?imagePath:SITE+(imagePath.startsWith("/")?imagePath:"/"+imagePath);
+ const socialImageType=/\.svg(?:[?#]|$)/i.test(socialImage)?"image/svg+xml":/\.webp(?:[?#]|$)/i.test(socialImage)?"image/webp":/\.jpe?g(?:[?#]|$)/i.test(socialImage)?"image/jpeg":"image/png";
  let head=filled.match(/<head>([\s\S]*?)<\/head>/i)?.[1]??"";
  head=head.replace(/<title>[\s\S]*?<\/title>/i,"<title>"+esc(meta.title)+"</title>");
  head=head.replace(/<meta name="description"[^>]*>/i,'<meta name="description" content="'+esc(meta.description)+'"/>');
  head=head.replace(/<link rel="canonical"[^>]*>/i,'<link rel="canonical" href="'+esc(meta.canonical)+'"/>');
+ head=head.replace(/<link rel="alternate" hreflang="en"[^>]*>/i,'<link rel="alternate" hreflang="en" href="'+esc(meta.canonical)+'"/>');
+ head=head.replace(/<link rel="alternate" hreflang="x-default"[^>]*>/i,'<link rel="alternate" hreflang="x-default" href="'+esc(meta.canonical)+'"/>');
  head=head.replace(/<meta property="og:type"[^>]*>/i,'<meta property="og:type" content="'+(meta.type==="article"?"article":"website")+'"/>');
  head=head.replace(/<meta property="og:title"[^>]*>/i,'<meta property="og:title" content="'+esc(meta.title)+'"/>');
  head=head.replace(/<meta property="og:description"[^>]*>/i,'<meta property="og:description" content="'+esc(meta.description)+'"/>');
  head=head.replace(/<meta property="og:url"[^>]*>/i,'<meta property="og:url" content="'+esc(meta.canonical)+'"/>');
- head=head.replace(/<meta property="og:image"[^>]*>/i,'<meta property="og:image" content="'+esc(meta.image||IMAGE)+'"/>');
+ head=head.replace(/<meta property="og:image"[^>]*>/i,'<meta property="og:image" content="'+esc(socialImage)+'"/>');
+ head=head.replace(/<meta property="og:image:type"[^>]*>/i,'<meta property="og:image:type" content="'+socialImageType+'"/>');
+ head=head.replace(/<meta property="og:image:alt"[^>]*>/i,'<meta property="og:image:alt" content="'+esc(meta.title)+'"/>');
+ head=head.replace(/<link rel="preload" as="image"[^>]*>/i,'<link rel="preload" as="image" href="'+esc(socialImage)+'" fetchpriority="high"/>');
  head=head.replace(/<meta name="twitter:card"[^>]*>/i,'<meta name="twitter:card" content="summary_large_image"/>');
  head=head.replace(/<meta name="twitter:title"[^>]*>/i,'<meta name="twitter:title" content="'+esc(meta.title)+'"/>');
  head=head.replace(/<meta name="twitter:description"[^>]*>/i,'<meta name="twitter:description" content="'+esc(meta.description)+'"/>');
- head=head.replace(/<meta name="twitter:image"[^>]*>/i,'<meta name="twitter:image" content="'+esc(meta.image||IMAGE)+'"/>');
+ head=head.replace(/<meta name="twitter:image"[^>]*>/i,'<meta name="twitter:image" content="'+esc(socialImage)+'"/>');
  head=head.replace(/<meta name="robots"[^>]*>/i,'<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>');
  head=head.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/gi,"").replace('href="assets/css/style.css"','href="/assets/css/style.css"');
  if(meta.schema){const json=JSON.stringify(meta.schema).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");head+='<script type="application/ld+json">'+json+'</script>';}
@@ -82,9 +92,9 @@ async function siteShell(content:string,meta:{title:string;description:string;ca
  return '<!DOCTYPE html><html lang="en"><head>'+head+css+'</head><body>'+nav+content+footer+'<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script></body></html>';
 }
 function seedPostsAsRows() {
- return blogSeedPosts.map(article=>({
+ return allBlogSeedPosts.map(article=>({
   id:article.slug,title:article.title,slug:article.slug,excerpt:article.excerpt,
-  content_markdown:article.sections.map(section=>"## "+section[0]+"\\n\\n"+section.slice(1).join("\\n\\n")).join("\\n\\n"),
+  content_markdown:article.sections.map(section=>"## "+section[0]+"\n\n"+section.slice(1).join("\n\n")).join("\n\n"),
   featured_image:article.image,image_alt:article.imageAlt,author_name:"Md. Salman Dewan",
   status:"published",published_at:null,updated_at:null
  }));
@@ -101,12 +111,21 @@ async function getPublishedPosts() {
   await sql`ALTER TABLE cms_blog_posts ADD COLUMN IF NOT EXISTS meta_description VARCHAR(320) NOT NULL DEFAULT ''`;
   const marker=await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded_v2' LIMIT 1` as any[];
   if(!marker.length){
-   for(const article of blogSeedPosts){
+   for(const article of allBlogSeedPosts){
     const content=article.sections.map((section:any)=>"## "+section[0]+"\n\n"+section.slice(1).join("\n\n")).join("\n\n");
     await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
      VALUES(${article.title},${article.slug},${article.excerpt},${content},${article.image},${article.imageAlt},${"Md. Salman Dewan"},${"published"},NOW()) ON CONFLICT(slug) DO UPDATE SET featured_image=EXCLUDED.featured_image,image_alt=EXCLUDED.image_alt`;
    }
    await sql`INSERT INTO cms_blog_meta(meta_key,meta_value) VALUES('starter_posts_seeded_v2','yes') ON CONFLICT(meta_key) DO NOTHING`;
+  }
+  const growthMarker=await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='seo_growth_posts_seeded_v1' LIMIT 1` as any[];
+  if(!growthMarker.length){
+   for(const article of seoGrowthPosts){
+    const content=article.sections.map((section:any)=>"## "+section[0]+"\n\n"+section.slice(1).join("\n\n")).join("\n\n");
+    await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
+     VALUES(${article.title},${article.slug},${article.excerpt},${content},${article.image},${article.imageAlt},${"Md. Salman Dewan"},${"published"},NOW()) ON CONFLICT(slug) DO NOTHING`;
+   }
+   await sql`INSERT INTO cms_blog_meta(meta_key,meta_value) VALUES('seo_growth_posts_seeded_v1','yes') ON CONFLICT(meta_key) DO NOTHING`;
   }
   return await sql`SELECT id,title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,category,tags,meta_title,meta_description,status,published_at,updated_at FROM cms_blog_posts WHERE status='published' AND published_at<=NOW() ORDER BY published_at DESC,id DESC` as any[];
  }catch(error){console.error("Published blog lookup failed",error);return seedPostsAsRows();}
