@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local Workers-runtime testing.
+# Use test/staging credentials only. Never commit .dev.vars.
+NEXTJS_ENV=development
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+ADMIN_SESSION_SECRET=replace-with-a-random-secret-at-least-32-characters
+AI_GATEWAY_API_KEY=replace-with-a-test-key-if-chat-is-being-tested

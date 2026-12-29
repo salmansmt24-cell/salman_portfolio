@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { templateHtml, defaultsJson } from "@/lib/generated-static-content";
 import { neon } from "@neondatabase/serverless";
 import { blogSeedPosts } from "@/lib/blog-seed";
 
@@ -51,7 +50,7 @@ function markdownToHtml(markdown: string) {
  flushP();flushL();return out.join("\n");
 }
 async function siteShell(content:string,meta:{title:string;description:string;canonical:string;image?:string;type?:string;schema?:unknown},blogActive=false) {
- const [template,defaultsRaw]=await Promise.all([readFile(path.join(process.cwd(),"public/template.html"),"utf8"),readFile(path.join(process.cwd(),"public/defaults.json"),"utf8")]);
+ const template=templateHtml,defaultsRaw=defaultsJson;
  const defaults=JSON.parse(defaultsRaw) as Array<{key:string;value:string;type?:string}>,byKey=new Map(defaults.map(x=>[x.key,x]));
  let values:Record<string,string>={};
  if(process.env.DATABASE_URL){try{const sql=neon(process.env.DATABASE_URL);const rows=await sql`SELECT content_key,content_value FROM cms_content`;values=Object.fromEntries(rows.map((r:any)=>[String(r.content_key),String(r.content_value)]));}catch(error){console.error("Site shell CMS lookup failed",error);}}
@@ -196,6 +195,8 @@ export async function GET(request: Request) {
  const pathname=requestUrl.pathname.replace(/\/+$/,"")||"/";
  // Permanently consolidate legacy file-style URLs onto the matching homepage sections.
  if (pathname === "/index.html") return Response.redirect(SITE + "/", 301);
+ // Preserve the legacy private-template URL while serving the current Next.js route.
+ if (pathname === "/templates.php") return Response.redirect(SITE + "/templates", 301);
  const legacyAnchors: Record<string,string> = {
   "/about.html": "about",
   "/contact.html": "contact",
@@ -250,7 +251,7 @@ export async function GET(request: Request) {
   const anchor=sectionAnchors[pathname.slice(1)];
   return anchor?Response.redirect(SITE+"/#"+anchor,308):new Response("Not Found",{status:404,headers:{"x-robots-tag":"noindex"}});
  }
- const [template,defaultsRaw]=await Promise.all([readFile(path.join(process.cwd(),"public/template.html"),"utf8"),readFile(path.join(process.cwd(),"public/defaults.json"),"utf8")]);
+ const template=templateHtml,defaultsRaw=defaultsJson;
  const defaults=JSON.parse(defaultsRaw) as Array<{key:string;value:string;type?:string}>;
  const byKey=new Map(defaults.map(x=>[x.key,x]));
  let values:Record<string,string>={};
