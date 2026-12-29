@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { neon } from "@neondatabase/serverless";
 import { blogSeedPosts } from "@/lib/blog-seed";
+import { seoGrowthPosts } from "@/lib/seo-growth-posts";
+const allBlogSeedPosts = [...blogSeedPosts, ...seoGrowthPosts];
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -82,7 +84,7 @@ async function siteShell(content:string,meta:{title:string;description:string;ca
  return '<!DOCTYPE html><html lang="en"><head>'+head+css+'</head><body>'+nav+content+footer+'<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script></body></html>';
 }
 function seedPostsAsRows() {
- return blogSeedPosts.map(article=>({
+ return allBlogSeedPosts.map(article=>({
   id:article.slug,title:article.title,slug:article.slug,excerpt:article.excerpt,
   content_markdown:article.sections.map(section=>"## "+section[0]+"\\n\\n"+section.slice(1).join("\\n\\n")).join("\\n\\n"),
   featured_image:article.image,image_alt:article.imageAlt,author_name:"Md. Salman Dewan",
@@ -101,7 +103,7 @@ async function getPublishedPosts() {
   await sql`ALTER TABLE cms_blog_posts ADD COLUMN IF NOT EXISTS meta_description VARCHAR(320) NOT NULL DEFAULT ''`;
   const marker=await sql`SELECT meta_key FROM cms_blog_meta WHERE meta_key='starter_posts_seeded_v2' LIMIT 1` as any[];
   if(!marker.length){
-   for(const article of blogSeedPosts){
+   for(const article of allBlogSeedPosts{
     const content=article.sections.map((section:any)=>"## "+section[0]+"\n\n"+section.slice(1).join("\n\n")).join("\n\n");
     await sql`INSERT INTO cms_blog_posts(title,slug,excerpt,content_markdown,featured_image,image_alt,author_name,status,published_at)
      VALUES(${article.title},${article.slug},${article.excerpt},${content},${article.image},${article.imageAlt},${"Md. Salman Dewan"},${"published"},NOW()) ON CONFLICT(slug) DO UPDATE SET featured_image=EXCLUDED.featured_image,image_alt=EXCLUDED.image_alt`;
