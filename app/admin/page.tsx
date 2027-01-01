@@ -69,6 +69,7 @@ export default async function AdminDashboard(){
   ];
   const quick=[
     {label:"Add New Content",icon:"▣",tone:"blue",href:"/admin/content"},
+    {label:"Manage Blog & LinkedIn",icon:"✎",tone:"purple",href:"/admin/blog"},
     {label:"Manage Orders",icon:"🛒",tone:"green",href:"/admin/manage/orders"},
     {label:"View Messages",icon:"✉",tone:"purple",href:"/admin/manage/messages"},
     {label:"Update Portfolio",icon:"▧",tone:"orange",href:"/admin/content"},
