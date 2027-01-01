@@ -13,7 +13,7 @@ export async function publishBlogToLinkedIn(sql:any,post:any){
  const settingsRows=await sql`SELECT access_token_encrypted,person_id,display_name,token_expires_at,auto_publish FROM cms_linkedin_settings WHERE id=1 LIMIT 1`;
  const settings=settingsRows[0];
  if(!settings?.auto_publish)return {status:"disabled"};
- const inserted=await sql`INSERT INTO cms_linkedin_publications(post_id,status) VALUES(${post.id},'publishing') ON CONFLICT(post_id) DO NOTHING RETURNING id`;
+ const inserted=await sql`INSERT INTO cms_linkedin_publications(post_id,status) VALUES(${post.id},'publishing') ON CONFLICT(post_id) DO UPDATE SET status='publishing',error_message=NULL,attempted_at=NOW() WHERE cms_linkedin_publications.status IN ('failed','pending') RETURNING id`;
  if(!inserted.length){const existing=await sql`SELECT status,error_message,linkedin_post_urn FROM cms_linkedin_publications WHERE post_id=${post.id} LIMIT 1`;return {status:existing[0]?.status||"unknown",error:existing[0]?.error_message||null,urn:existing[0]?.linkedin_post_urn||null};}
  try{
   if(!settings?.access_token_encrypted||!settings?.person_id)throw new Error("LinkedIn account is not connected. Connect it from Blog settings and retry this post.");
@@ -24,8 +24,8 @@ export async function publishBlogToLinkedIn(sql:any,post:any){
   const tags=String(post.tags||"").split(",").map((x:string)=>x.trim().replace(/[^a-zA-Z0-9]/g,"")).filter(Boolean).slice(0,5).map((x:string)=>"#"+x);
   const summary=String(post.meta_description||post.excerpt||"").trim();
   const commentary=[String(post.title),summary,tags.join(" "),url].filter(Boolean).join("\n\n").slice(0,2900);
-  const apiVersion=process.env.LINKEDIN_API_VERSION||"202610";
-  const response=await fetch("https://api.linkedin.com/rest/posts",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json","X-Restli-Protocol-Version":"2.0.0","Linkedin-Version":apiVersion},body:JSON.stringify({author:"urn:li:person:"+String(settings.person_id),commentary,visibility:"PUBLIC",distribution:{feedDistribution:"MAIN_FEED",targetEntities:[],thirdPartyDistributionChannels:[]},content:{article:{source:url,title:String(post.meta_title||post.title).slice(0,200),description:summary.slice(0,300)}},lifecycleState:"PUBLISHED",isReshareDisabledByAuthor:false})});
+  const apiVersion=process.env.LINKEDIN_API_VERSION||"202609";
+  const response=await fetch("https://api.linkedin.com/rest/posts",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json","X-Restli-Protocol-Version":"2.0.0","Linkedin-Version":apiVersion},body:JSON.stringify({author:"urn:li:person:"+String(settings.person_id),commentary,visibility:"PUBLIC",distribution:{feedDistribution:"MAIN_FEED",targetEntities:[],thirdPartyDistributionChannels:[]},lifecycleState:"PUBLISHED",isReshareDisabledByAuthor:false})});
   if(!response.ok){const body=(await response.text()).slice(0,1200);throw new Error("LinkedIn API "+response.status+": "+body);}
   const urn=response.headers.get("x-restli-id")||null;
   await sql`UPDATE cms_linkedin_publications SET status='published',linkedin_post_urn=${urn},error_message=NULL,published_at=NOW(),attempted_at=NOW() WHERE post_id=${post.id}`;
