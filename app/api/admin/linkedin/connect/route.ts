@@ -1,0 +1,5 @@
+import {NextRequest,NextResponse} from "next/server";
+import {randomBytes} from "node:crypto";
+import {getAdminSession} from "@/lib/admin-auth";
+export const runtime="nodejs";
+export async function GET(req:NextRequest){if(!(await getAdminSession()))return NextResponse.redirect(new URL("/admin/login",req.url));const id=process.env.LINKEDIN_CLIENT_ID;if(!id)return NextResponse.redirect(new URL("/admin/blog?linkedin=missing-config",req.url));const state=randomBytes(32).toString("base64url");const redirectUri=process.env.LINKEDIN_REDIRECT_URI||new URL("/api/auth/linkedin/callback",req.url).toString();const target=new URL("https://www.linkedin.com/oauth/v2/authorization");target.searchParams.set("response_type","code");target.searchParams.set("client_id",id);target.searchParams.set("redirect_uri",redirectUri);target.searchParams.set("scope","openid profile w_member_social");target.searchParams.set("state",state);const response=NextResponse.redirect(target);response.cookies.set("linkedin_oauth_state",state,{httpOnly:true,secure:true,sameSite:"lax",path:"/api/auth/linkedin/callback",maxAge:600});return response;}
