@@ -2985,6 +2985,8 @@ section[id] {
   min-width: 0;
   overflow: hidden;
   position: relative;
+  /* Keep the hover lift inside the marquee's clipping area. */
+  padding-block: 6px;
 
   mask-image: linear-gradient(
     to right,
