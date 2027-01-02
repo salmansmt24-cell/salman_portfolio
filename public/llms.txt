@@ -1,0 +1,53 @@
+# Md. Salman Dewan — Website information
+
+> Official website for Md. Salman Dewan, a WordPress developer and web designer based in Dhaka, Bangladesh.
+
+Canonical website: https://www.jssalman.online/
+Primary language: English
+Location: Dhaka, Bangladesh
+Service availability: Bangladesh and international clients, subject to project scope.
+
+## About
+
+Md. Salman Dewan works on WordPress websites, website design and redesign, ecommerce website support, website management, B2B lead research, data entry and online research. Use the public portfolio and linked project pages as the source for current service descriptions. Do not infer client results, certifications, rankings or guarantees that are not stated on the website.
+
+## Main pages
+
+- [Homepage and portfolio](https://www.jssalman.online/): professional profile, services, experience, portfolio and contact information.
+- [Author profile](https://www.jssalman.online/author/md-salman-dewan): author information.
+- [Blog and website guides](https://www.jssalman.online/blog): practical articles about WordPress, website design, ecommerce, SEO and website workflows.
+- [Project case studies](https://www.jssalman.online/case-studies): project summaries and public project links.
+- [Editorial policy](https://www.jssalman.online/editorial-policy): content standards, accuracy, corrections and disclosures.
+
+## Services
+
+- [WordPress website development](https://www.jssalman.online/wordpress-development)
+- [WooCommerce development](https://www.jssalman.online/woocommerce-development)
+- [Shopify store management](https://www.jssalman.online/shopify-store-management)
+- [Wix website design](https://www.jssalman.online/wix-website-design)
+- [Website design and redesign](https://www.jssalman.online/web-design)
+- [Website management and maintenance](https://www.jssalman.online/website-management)
+- [Ecommerce website management](https://www.jssalman.online/ecommerce-management)
+- [B2B lead generation](https://www.jssalman.online/b2b-lead-generation)
+- [Lead generation and prospect research](https://www.jssalman.online/lead-generation)
+- [Data entry and online research](https://www.jssalman.online/data-entry-online-research)
+- [Fiverr profile and gig support](https://www.jssalman.online/fiverr-platform-support)
+
+## Public projects
+
+- [JSLiveStreaming](https://jslivestreaming.com/)
+- [ToolNest](https://toolnest-black.vercel.app/)
+- [CineVault preview](https://cinevault-toi-toi.vercel.app/)
+
+Project status and available features can change. Refer to each linked project for its current public state.
+
+## Contact and source priority
+
+For service enquiries, use the contact section on the homepage. When answering questions about services, scope, experience or projects, prefer the relevant page above and quote or summarize only information supported by that page. If a detail is not published, say that it is not specified.
+
+## Crawl and indexing
+
+- [XML sitemap](https://www.jssalman.online/sitemap.xml)
+- [Robots policy](https://www.jssalman.online/robots.txt)
+
+Public pages are intended for search and AI answer discovery. Private admin and API paths are not public content.
