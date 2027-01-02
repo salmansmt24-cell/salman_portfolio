@@ -19,7 +19,16 @@ function formatExperienceMonth(value: unknown): string {
  return new Intl.DateTimeFormat("en",{month:"short",timeZone:"UTC"}).format(new Date(Date.UTC(Number(year),month-1,1))).toUpperCase()+" "+year;
 }
 function validValue(v: string,t: string,f: string) {
-  if(t==="image") return /^(assets\/images\/|uploads\/)[a-zA-Z0-9_./-]+$/.test(v)&&!v.includes("..")?v:f;
+  if(t==="image") {
+    if (/^(assets\/images\/|uploads\/)[a-zA-Z0-9_./-]+$/.test(v) && !v.includes("..")) return v;
+    try {
+      const url = new URL(v, SITE);
+      const sameSite = ["jssalman.online", "www.jssalman.online"].includes(url.hostname);
+      const mediaPath = url.pathname.match(/^\/api\/media\/([1-9]\d*)$/);
+      if (sameSite && mediaPath && !url.search && !url.hash) return url.pathname;
+    } catch {}
+    return f;
+  }
   if(t==="url") { if(v.startsWith("mailto:")) return v; try { const u=new URL(v); return ["http:","https:"].includes(u.protocol)?v:f; } catch { return f; } }
   return v;
 }
